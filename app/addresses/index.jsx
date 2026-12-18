@@ -18,7 +18,7 @@ import {
   setDefaultCustomerAddressApi,
 } from "@/lib/api";
 import { useRouter } from "expo-router";
-import { pushPageView, pushPromoClick } from "@/lib/analytics";
+import { pushPageView, pushPromoClick, trackAddressAdded } from "@/lib/analytics";
 import { IndiaFlag } from "@/components/auth/AuthUI";
 import { formatPhone } from "@/lib/formatAddress";
 import AddressFormFields, {
@@ -136,6 +136,12 @@ export default function AddressesPage() {
         Toast.show({ type: "success", text1: "Updated", text2: "Address updated successfully" });
       } else {
         await createCustomerAddressApi(accessToken, payload, isDefault);
+        trackAddressAdded({
+          city: payload.city,
+          state: payload.province,
+          country: payload.country || "India",
+          pincode: payload.zip,
+        });
         Toast.show({ type: "success", text1: "Created", text2: "Address saved successfully" });
       }
       setIsFormVisible(false);

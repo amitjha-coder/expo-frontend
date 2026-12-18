@@ -13,6 +13,7 @@ import {
 } from "@/constants/drawerStyles";
 import { CART_TYPE, CART_INK } from "@/constants/cartType";
 import { formatAddressLines, formatPhone } from "@/lib/formatAddress";
+import { trackPickupStoreSelected } from "@/lib/analytics";
 
 const getStoreDisplayName = (store) => {
   if (!store) return "";
@@ -124,6 +125,7 @@ const StoreSelectionSheet = forwardRef(({ onSelect, selectedId }, ref) => {
                 key={String(storeId)}
                 activeOpacity={0.85}
                 onPress={() => {
+                  trackPickupStoreSelected(getStoreDisplayName(store));
                   onSelect(store);
                   sheetRef.current?.dismiss();
                 }}

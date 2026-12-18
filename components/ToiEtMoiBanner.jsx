@@ -5,7 +5,7 @@ import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { fetchHomeComponent, API_BASE_URL } from "@/lib/api";
 import Shimmer from "@/components/Shimmer";
-import { pushPromoClick } from "@/lib/analytics";
+import { pushPromoClick, trackBannerClicked } from "@/lib/analytics";
 
 // Mirrors the website's story banner ("Toi et Moi"); in the app it sits after Trending Now. The heading,
 // story text and button are part of the image, so the app renders the image full width.
@@ -62,6 +62,11 @@ const ToiEtMoiBanner = () => {
       source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
     });
 
+    trackBannerClicked({
+      bannerName: item.name || item.title || "Story Banner",
+      bannerCta: item.cta || "Shop Now",
+      bannerId: String(item.id || item.href || item.name || `story_${index + 1}`),
+    });
     const target = (item.href || item.url || "").replace(/^\//, "");
     if (target && target !== "#") router.push(`/${target}`);
   };

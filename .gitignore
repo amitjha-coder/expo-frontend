@@ -54,3 +54,6 @@ app-example
 .vscode/
 dist/
 web-build/
+# Firebase native config: needed for local/EAS builds, never commit (public repo)
+google-services.json
+GoogleService-Info.plist

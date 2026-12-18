@@ -13,7 +13,7 @@ import { router } from "expo-router";
 import { COLORS, SIZES } from "@/constants/colors";
 import { fetchCoupons } from "@/lib/api";
 import Shimmer from "@/components/Shimmer";
-import { pushPromoClick } from "@/lib/analytics";
+import { pushPromoClick, trackBannerClicked } from "@/lib/analytics";
 import { Dimensions, Platform } from "react-native";
 const { width } = Dimensions.get("window");
 
@@ -143,6 +143,11 @@ export default function OffersSection() {
                 promo_position: `Position ${index + 1}`,
                 location_id: "homepage",
                 source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
+              });
+              trackBannerClicked({
+                bannerName: item.title || item.code || "Offer Banner",
+                bannerCta: item.cta || "Shop Now",
+                bannerId: String(item.code || item._id || `offer_${index + 1}`),
               });
               router.push('/category/jewelry');
             }}

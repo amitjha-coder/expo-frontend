@@ -15,7 +15,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Headset } from "./LucideIcons";
-import { pushPromoClick } from "@/lib/analytics";
+import { pushPromoClick, trackContactUsClicked } from "@/lib/analytics";
 import { useStickyCtaHeight, useFloatingButtonVisible } from "@/utils/stickyCtaHeight";
 import { openWhatsApp, getWhatsAppPageContext, DEFAULT_WHATSAPP_MESSAGE } from "@/utils/whatsapp";
 
@@ -113,6 +113,7 @@ export default function FloatingContactButton() {
       location_id: pathname || "global",
       source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
     });
+    trackContactUsClicked(item.action === "whatsapp" ? "WhatsApp" : "Call");
     if (item.action === "whatsapp") {
       const ctx = getWhatsAppPageContext();
       let message = DEFAULT_WHATSAPP_MESSAGE;
