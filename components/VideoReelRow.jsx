@@ -21,7 +21,7 @@ import Animated, {
 import Carousel from "react-native-reanimated-carousel";
 import { fetchStyledVideos, API_BASE_URL } from "@/lib/api";
 import { SIZES } from "@/constants/colors";
-import { pushPromoClick } from "@/lib/analytics";
+import { pushPromoClick, trackProductVideoViewed } from "@/lib/analytics";
 
 const SPACING = 14;
 
@@ -103,6 +103,13 @@ export default function VideoReelRow() {
       promo_position: `Position ${targetIdx + 1}`,
       location_id: "homepage",
       source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
+    });
+    trackProductVideoViewed({
+      sectionName: "Styled By Lucira",
+      productName: currentReel?.productTitle || currentReel?.title || `Reel ${targetIdx + 1}`,
+      productId: String(currentReel?.productSku || currentReel?.productId || currentReel?.id || targetIdx),
+      categoryName: currentReel?.category || "",
+      categoryId: String(currentReel?.categoryId || currentReel?.category || ""),
     });
 
     Object.values(playersRef.current).forEach((player) => {

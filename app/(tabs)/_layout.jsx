@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path, Circle, Rect } from "react-native-svg";
 import { LoginBottomSheet } from "@/components/LoginBottomSheet";
 import LuciraBrandLogo from "@/components/LuciraBrandLogo";
+import { trackBottomNavClicked } from "@/lib/analytics";
 
 const ACTIVE_COLOR = "#5A413F";
 const INACTIVE_COLOR = "#1E1918";
@@ -296,6 +297,16 @@ function CustomBottomTabBar({
           const labelColor = isFocused ? ACTIVE_COLOR : INACTIVE_LABEL_COLOR;
 
           const handlePress = () => {
+            const optionLabel =
+              item.name === "index"
+                ? "Home"
+                : item.name === "category"
+                  ? "Categories"
+                  : item.name === "profile"
+                    ? "Account"
+                    : item.label || item.name;
+            trackBottomNavClicked(optionLabel);
+
             if (item.name === "profile" && !user) {
               loginSheetRef.current?.open();
               return;

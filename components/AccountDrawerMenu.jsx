@@ -19,6 +19,7 @@ const MENU_ITEMS = [
   { id: "orders", label: "My Orders", icon: "bag-handle-outline", iconColor: "#10b981", iconBg: "#ecfdf5", route: "/orders" },
   { id: "wishlist", label: "Wishlist", icon: "heart-outline", iconColor: "#ef4444", iconBg: "#fef2f2", route: "/wishlist" },
   { id: "schemes", label: "My Schemes", icon: "ticket-outline", iconColor: "#f97316", iconBg: "#fff7ed", route: "/my-scheme" },
+  { id: "dgrp", label: "My DGRP Plans", icon: "shield-checkmark-outline", iconColor: "#8A6A3A", iconBg: "#FBF3EA", route: "/my-dgrp" },
   { id: "addresses", label: "Saved Addresses", icon: "location-outline", iconColor: "#f97316", iconBg: "#fff7ed", route: "/addresses" },
   { id: "rewards", label: "Earn Rewards", icon: "gift-outline", iconColor: "#eab308", iconBg: "#fefce8", route: "/rewards" },
   { id: "profile", label: "My Profile", icon: "person-outline", iconColor: "#6b7280", iconBg: "#f3f4f6", route: "/account" },
@@ -104,6 +105,7 @@ export default function AccountDrawerMenu({ visible, onClose }) {
     if (pathname === "/profile") return "overview";
     if (pathname === "/wishlist") return "wishlist";
     if (pathname === "/orders") return "orders";
+    if (pathname === "/my-dgrp") return "dgrp";
     // Add more exact matches if needed
     return null;
   };
