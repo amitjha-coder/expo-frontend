@@ -1,0 +1,52 @@
+{
+  "cli": {
+    "version": ">= 17.0.0",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "channel": "development",
+      "environment": "development",
+      "env": {
+        "EXPO_PUBLIC_WEBENGAGE_LICENSE_CODE": "76ab8b1",
+        "EXPO_PUBLIC_WEBENGAGE_ENV": "us",
+        "WEBENGAGE_DISABLE_SPM": "true"
+      }
+    },
+    "preview": {
+      "android": {
+        "buildType": "apk"
+      },
+      "ios": {
+        "simulator": true
+      },
+      "distribution": "internal",
+      "channel": "preview",
+      "environment": "preview",
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://server.lucirajewelry.com",
+        "EXPO_PUBLIC_WEBENGAGE_LICENSE_CODE": "76ab8b1",
+        "EXPO_PUBLIC_WEBENGAGE_ENV": "us",
+        "WEBENGAGE_DISABLE_SPM": "true"
+      }
+    },
+    "production": {
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "channel": "production",
+      "environment": "production",
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://server.lucirajewelry.com",
+        "EXPO_PUBLIC_WEBENGAGE_LICENSE_CODE": "76ab8b1",
+        "EXPO_PUBLIC_WEBENGAGE_ENV": "us",
+        "WEBENGAGE_DISABLE_SPM": "true"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

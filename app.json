@@ -1,0 +1,183 @@
+{
+  "expo": {
+    "name": "lucira",
+    "slug": "lucira",
+    "version": "1.6.6",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "lucira",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "buildNumber": "21",
+      "supportsTablet": false,
+      "bundleIdentifier": "app.lucira.jewelry",
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "infoPlist": {
+        "UIViewControllerBasedStatusBarAppearance": false,
+        "FirebaseScreenReportingEnabled": false,
+        "FirebaseAutomaticScreenReportingEnabled": false,
+        "CADisableMinimumFrameDurationOnPhone": true,
+        "ITSAppUsesNonExemptEncryption": false,
+        "LSApplicationQueriesSchemes": [
+          "whatsapp",
+          "tel",
+          "mailto"
+        ]
+      }
+    },
+    "android": {
+      "versionCode": 26,
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "app.lucira.jewelry",
+      "googleServicesFile": "./google-services.json",
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIBRATE",
+        "android.permission.RECORD_AUDIO",
+        "com.google.android.gms.permission.AD_ID"
+      ]
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "@react-native-firebase/app",
+      "./plugins/withIos27Compatibility.js",
+      "./plugins/withLargeHeap.js",
+      "./plugins/withDisableAndroidTablet.js",
+      "./plugins/withPhonePe.js",
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-blank.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#5A413F"
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/AbhayaLibre-Regular.ttf",
+            "./assets/fonts/AbhayaLibre-Medium.ttf",
+            "./assets/fonts/AbhayaLibre-SemiBold.ttf",
+            "./assets/fonts/AbhayaLibre-Bold.ttf",
+            "./assets/fonts/AbhayaLibre-ExtraBold.ttf",
+            "./assets/fonts/Figtree-Light.ttf",
+            "./assets/fonts/Figtree-Regular.ttf",
+            "./assets/fonts/Figtree-Medium.ttf",
+            "./assets/fonts/Figtree-SemiBold.ttf",
+            "./assets/fonts/Figtree-Bold.ttf",
+            "./assets/fonts/Figtree-ExtraBold.ttf",
+            "./assets/fonts/Figtree-Black.ttf",
+            "./assets/fonts/Figtree-LightItalic.ttf",
+            "./assets/fonts/Figtree-Italic.ttf",
+            "./assets/fonts/Figtree-MediumItalic.ttf",
+            "./assets/fonts/Figtree-SemiBoldItalic.ttf",
+            "./assets/fonts/Figtree-BoldItalic.ttf",
+            "./assets/fonts/Figtree-ExtraBoldItalic.ttf",
+            "./assets/fonts/Figtree-BlackItalic.ttf"
+          ]
+        }
+      ],
+      "expo-video",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Lucirajewelry needs access to your location to autofill your shipping address and estimate delivery times for your orders.",
+          "locationAlwaysPermission": "Lucirajewelry needs access to your location to autofill your shipping address and estimate delivery times for your orders.",
+          "locationWhenInUsePermission": "Lucirajewelry needs access to your location to autofill your shipping address and estimate delivery times for your orders."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Lucirajewelry needs access to your photo library so you can select and upload profile pictures or images for product reviews.",
+          "cameraPermission": "Lucirajewelry needs access to your camera so you can take a profile picture or capture images for product reviews directly within the app."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/push.png",
+          "color": "#A68480"
+        }
+      ],
+      [
+        "expo-tracking-transparency",
+        {
+          "userTrackingPermission": "Lucira uses your device data to personalize ads and provide you with relevant jewelry recommendations."
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-image",
+      "expo-sharing",
+      "expo-status-bar",
+      "expo-web-browser",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Lucira Jewelry needs access to your microphone so you can search for jewelry by voice.",
+          "speechRecognitionPermission": "Lucira Jewelry needs access to speech recognition so you can search for jewelry by voice.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.tts"
+          ]
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraMavenRepos": [
+              "https://phonepe.mycloudrepo.io/public/repositories/phonepe-intentsdk-android"
+            ],
+            "extraProguardRules": "-keepattributes *Annotation*,JavascriptInterface,Signature,InnerClasses,EnclosingMethod\n-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }\n-keep class * { @android.webkit.JavascriptInterface <methods>; }\n-keep class com.phonepe.** { *; }\n-keep class com.phonepepaymentsdk.** { *; }\n-keep class phonepe.intentsdk.** { *; }\n-keep class * implements com.phonepe.intent.sdk.core.ObjectFactoryInitializationStrategy { *; }\n-keep class aaa.** { *; }\n-keep class aab.** { *; }\n-keep class aac.** { *; }\n-keep class aad.** { *; }\n-keep class aae.** { *; }\n-keep class aaf.** { *; }\n-keep class aag.** { *; }\n-keep class aah.** { *; }\n-keep class aai.** { *; }\n-keep class aaj.** { *; }\n-keep class aak.** { *; }\n-keep class aal.** { *; }\n-keep class aam.** { *; }\n-keep class aan.** { *; }\n-keep class aao.** { *; }\n-keep class aap.** { *; }\n-keep class aaq.** { *; }\n-keep class aar.** { *; }\n-keep class aas.** { *; }\n-keep class aat.** { *; }\n-keep class aau.** { *; }\n-keep class aav.** { *; }\n-keep class aaw.** { *; }\n-keep class aax.** { *; }\n-keep class aay.** { *; }\n-keep class aaz.** { *; }\n-keep class aba.** { *; }\n-keep class abb.** { *; }\n-keep class abc.** { *; }\n-keep class abd.** { *; }\n-keep class abe.** { *; }\n-keep class abf.** { *; }\n-dontwarn com.phonepe.**\n-dontwarn phonepe.intentsdk.**\n-dontwarn javax.xml.stream.**\n-dontwarn org.apache.tools.ant.**\n-dontwarn org.jaxen.**"
+          },
+          "ios": {
+            "useFrameworks": "static",
+            "usePrecompiledModules": false
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "25279a04-27ef-4b61-8099-f9437b2430e4"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/25279a04-27ef-4b61-8099-f9437b2430e4",
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
+    "owner": "lucirajewelry"
+  }
+}

@@ -1,0 +1,529 @@
+{
+  "status": true,
+  "data": {
+    "banners": {
+      "horizontal": [
+        {
+          "id": "b1",
+          "image": "@/assets/menu/Cotton_Candy.jpg",
+          "cta": "/collections/cotton-candy"
+        },
+        {
+          "id": "b2",
+          "image": "@/assets/menu/Hexa.jpg",
+          "cta": "/collections/hexa"
+        },
+        {
+          "id": "b3",
+          "image": "@/assets/menu/Bezel.jpg",
+          "cta": "/collections/bezel"
+        }
+      ],
+      "single": {
+        "image": "@/assets/menu/bracelet.jpg",
+        "cta": "/collections/bracelets"
+      }
+    },
+
+    "categories": [
+      {
+        "id": "fast-shipping",
+        "title": "FAST SHIPPING",
+        "route": "/fast-shipping"
+      },
+      {
+        "id": "favorites",
+        "title": "FAVORITES"
+      },
+      {
+        "id": "engagement-bridal",
+        "title": "ENGAGEMENT & BRIDAL"
+      },
+      {
+        "id": "rings",
+        "title": "RINGS"
+      },
+      {
+        "id": "earrings",
+        "title": "EARRINGS"
+      },
+      {
+        "id": "more-jewelry",
+        "title": "MORE JEWELRY"
+      },
+      {
+        "id": "solitaire",
+        "title": "SOLITAIRE"
+      },
+      {
+        "id": "collections",
+        "title": "COLLECTIONS",
+        "route": "/collections"
+      },
+      {
+        "id": "gifting",
+        "title": "GIFTING"
+      },
+      {
+        "id": "9kt",
+        "title": "9KT COLLECTION",
+        "badge": "NEW",
+        "route": "/category/9kt"
+      }
+    ],
+
+    "favorites": {
+      "title": "FAVORITES",
+      "sections": [
+        {
+          "id": "new-arrivals",
+          "title": "NEW ARRIVALS",
+          "items": [
+            { "title": "Rings", "route": "/category/rings" },
+            { "title": "Earrings", "route": "/category/earrings" },
+            { "title": "Nose Pins", "route": "/category/nose-pins" },
+            { "title": "Bracelets", "route": "/category/bracelets" },
+            { "title": "Pendant Necklaces", "route": "/category/pendants"}
+          ]
+        },
+        {
+          "id": "trending",
+          "title": "TRENDING",
+          "items": [
+            { "title": "Rings", "route": "/category/rings" },
+            { "title": "Earrings", "route": "/category/earrings" },
+            { "title": "Nose Pins", "route": "/category/nose-pins" },
+            { "title": "Bracelets", "route": "/category/bracelets" },
+            {"title": "Pendant Necklaces", "route": "/category/pendants"}
+          ]
+        },
+        {
+          "id": "education",
+          "title": "EDUCATION",
+          "items": [
+            {
+              "title": "Online Shopping Tips",
+              "route": "/education/diamond-guide",
+              "image": "@/assets/menu/Cotton_Candy.jpg",
+            },
+            {
+              "title": "How to read IGI Certificate",
+              "route": "/education/ring-size",
+              "image": "@/assets/menu/Cotton_Candy.jpg"
+            }
+          ]
+        }
+      ]
+    },
+
+   "engagement-bridal": {
+      "title": "Engagement & Bridal",
+      "sections": [
+        {
+          "id": "shop-by-style",
+          "title": "Shop By Style",
+          "items": [
+            { "title": "Solitaire", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Halo", "route": "/category/earrings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Side Stone", "route": "/category/nose-pins?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Trilogy", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Toi et Moi", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Eternity", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Stackable", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Couple Band", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Men's", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        },
+        {
+          "id": "shopbyshape",
+          "title": "Shop By Shape",
+          "items": [
+            { "title": "Emerald", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Marquise", "route": "/category/earrings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Oval", "route": "/category/nose-pins?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Pear", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Princess", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Round", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Heart", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Fashion", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Special Cuts", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        },
+        {
+          "id": "shopbymaterial",
+          "title": "Shop By Material",
+          "items": [
+            {
+              "title": "Yellow Gold",
+              "route": "/education/diamond-guide",
+              "image": "@/assets/menu/Cotton_Candy.jpg"
+            },
+            {
+              "title": "Rose Gold",
+              "route": "/education/ring-size",
+              "image": "@/assets/menu/Cotton_Candy.jpg"
+            },
+            {
+              "title": "White Gold",
+              "route": "/education/ring-size",
+              "image": "@/assets/menu/Cotton_Candy.jpg"
+            }
+          ]
+        },
+        {
+          "id": "shopbyprice",
+          "title": "Shop By Price",
+          "items": [
+            { "title": "Below 50k", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "50k-100k", "route": "/category/earrings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "100k-150k", "route": "/category/nose-pins?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "150k-200k", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "200k and above", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        },
+        {
+          "id": "shopbycarat",
+          "title": "Shop By Carat",
+          "items": [
+            { "title": "0.25-0.49 ct", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "0.50-0.99 ct", "route": "/category/earrings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "1.00-1.49 ct", "route": "/category/nose-pins?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "1.50-1.99 ct", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "2.00 ct and above", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        }
+      ]
+    },
+
+    "rings": {
+      "title": "Rings",
+      "sections": [
+        {
+          "id": "shop-by-style",
+          "title": "Shop By Style",
+          "items": [
+            { "title": "Engagement", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Solitaire", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Eternity", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Stackable", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Casual", "route": "/category/earrings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Gemstone", "route": "/category/nose-pins?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Men's", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        },
+        {
+          "id": "shopbyshape",
+          "title": "Shop By Shape",
+          "items": [
+            { "title": "Cushion", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Emerald", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Pear", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Marquise", "route": "/category/earrings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Heart", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Round", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Oval", "route": "/category/nose-pins?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Princess", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Special Cuts", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        },
+        {
+          "id": "shopbymaterial",
+          "title": "Shop By Material",
+          "items": [
+            {
+              "title": "Yellow Gold",
+              "route": "/education/diamond-guide",
+              "image": "@/assets/menu/Cotton_Candy.jpg"
+            },
+            {
+              "title": "Rose Gold",
+              "route": "/education/ring-size",
+              "image": "@/assets/menu/Cotton_Candy.jpg"
+            },
+            {
+              "title": "White Gold",
+              "route": "/education/ring-size",
+              "image": "@/assets/menu/Cotton_Candy.jpg"
+            }
+          ]
+        },
+        {
+          "id": "shopbyprice",
+          "title": "Shop By Price",
+          "items": [
+            { "title": "Below 25k", "route": "/category/rings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "25k-50k", "route": "/category/rings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "50k-75k", "route": "/category/earrings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "75k-100k", "route": "/category/nose-pins?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "100k and above", "route": "/category/bracelets?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        },
+        {
+          "id": "shopbycarat",
+          "title": "Shop By Price",
+          "items": [
+            { "title": "0.25-0.49 ct", "route": "/category/rings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "0.50-0.99 ct", "route": "/category/earrings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "1.00-1.49 ct", "route": "/category/nose-pins?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "1.50-1.99 ct", "route": "/category/bracelets?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "2.00 ct and above", "route": "/category/bracelets?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        }
+      ]
+    },
+
+    "earrings": {
+      "title": "Earrings",
+      "sections": [
+        {
+          "id": "shop-by-style",
+          "title": "Shop By Style",
+          "items": [
+            { "title": "Hoops", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Studs", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Sui Dhaga", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Dangles", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Solitaire", "route": "/category/earrings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Halo", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Gemstone", "route": "/category/nose-pins?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        },
+        {
+          "id": "shopbyshape",
+          "title": "Shop By Shape",
+          "items": [
+            { "title": "Round", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Emerald", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Marquise", "route": "/category/earrings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Cushion", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Oval", "route": "/category/nose-pins?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Pear", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Princess", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Special Cuts", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        },
+        {
+          "id": "shopbymaterial",
+          "title": "Shop By Material",
+          "items": [
+            {
+              "title": "Yellow Gold",
+              "route": "/education/diamond-guide",
+              "image": "@/assets/menu/Cotton_Candy.jpg"
+            },
+            {
+              "title": "Rose Gold",
+              "route": "/education/ring-size",
+              "image": "@/assets/menu/Cotton_Candy.jpg"
+            },
+            {
+              "title": "White Gold",
+              "route": "/education/ring-size",
+              "image": "@/assets/menu/Cotton_Candy.jpg"
+            },
+            {
+              "title": "Platinum",
+              "route": "/education/ring-size",
+              "image": "@/assets/menu/Cotton_Candy.jpg"
+            }
+          ]
+        },
+        {
+          "id": "shopbyprice",
+          "title": "Shop By Price",
+          "items": [
+            { "title": "Under 10k", "route": "/category/rings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "10k-20k", "route": "/category/rings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "20k-30k", "route": "/category/rings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "30k-50k", "route": "/category/rings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "50k-75k", "route": "/category/earrings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "75k-100k", "route": "/category/nose-pins?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "100k and above", "route": "/category/bracelets?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        },
+        {
+          "id": "shopbycarat",
+          "title": "Shop By Price",
+          "items": [
+            { "title": "0.25-0.49 ct", "route": "/category/rings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "0.50-0.99 ct", "route": "/category/earrings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "1.00-1.49 ct", "route": "/category/nose-pins?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "1.50-1.99 ct", "route": "/category/bracelets?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "2.00 ct and above", "route": "/category/bracelets?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        }
+      ]
+    },
+
+    "more-jewelry": {
+      "title": "More Jewellery",
+      "sections": [
+        {
+          "id": "bracelet",
+          "title": "Bracelets",
+          "items": [
+            { "title": "Chain Bracelets", "route": "/category/rings?tag=new" },
+            { "title": "Cuff Bracelets", "route": "/category/rings?tag=new" },
+            { "title": "Tennis Bracelets", "route": "/category/bracelets?tag=new" }
+          ]
+        },
+        {
+          "id": "necklace",
+          "title": "Necklaces",
+          "items": [
+            { "title": "Chain Necklaces", "route": "/category/rings?tag=new" },
+            { "title": "Pendant Necklaces", "route": "/category/rings?tag=new" },
+            { "title": "Tennis Necklaces", "route": "/category/bracelets?tag=new" }
+          ]
+        },
+        {
+          "id": "mangalsutra",
+          "title": "Mangalsutra",
+          "items": [
+            { "title": "Mangalsutra Necklaces", "route": "/category/rings?tag=new" },
+            { "title": "Mangalsutra Bracelets", "route": "/category/rings?tag=new" }
+          ]
+        },
+        {
+          "id": "others",
+          "title": "Others",
+          "items": [
+            { "title": "Nosepins", "route": "/category/rings?tag=new" },
+            { "title": "Men's Stud", "route": "/category/rings?tag=new" },
+            { "title": "Men's Bracelets", "route": "/category/rings?tag=new" },
+            { "title": "Gold Chain", "route": "/category/rings?tag=new" }
+          ]
+        }
+      ]
+    },
+
+    "solitaire": {
+      "title": "Solitaire",
+      "sections": [
+        {
+          "id": "shop-by-category",
+          "title": "Shop By Category",
+          "items": [
+            { "title": "Rings", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Earrings", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Bracelets", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Necklaces", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Men's Solitaire", "route": "/category/earrings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Chain Pendants", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        },
+        {
+          "id": "shopbyshape",
+          "title": "Shop By Shape",
+          "items": [
+            { "title": "Round", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Heart", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Oval", "route": "/category/nose-pins?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Marquise", "route": "/category/earrings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Princess", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Emerald", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Pear", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Cushion", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        },
+        {
+          "id": "shopbymaterial",
+          "title": "Shop By Material",
+          "items": [
+            {
+              "title": "Yellow Gold",
+              "route": "/education/diamond-guide",
+              "image": "@/assets/menu/Cotton_Candy.jpg"
+            },
+            {
+              "title": "Rose Gold",
+              "route": "/education/ring-size",
+              "image": "@/assets/menu/Cotton_Candy.jpg"
+            },
+            {
+              "title": "White Gold",
+              "route": "/education/ring-size",
+              "image": "@/assets/menu/Cotton_Candy.jpg"
+            }
+          ]
+        },
+        {
+          "id": "shopbyprice",
+          "title": "Shop By Price",
+          "items": [
+            { "title": "Under 50k", "route": "/category/rings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" }
+            { "title": "50k-100k", "route": "/category/earrings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "100k-150k", "route": "/category/nose-pins?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "150k-200k", "route": "/category/nose-pins?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "200k and above", "route": "/category/bracelets?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        }
+      ]
+    },
+
+    "gifting": {
+      "title": "Gifting",
+      "sections": [
+        {
+          "id": "horizontalBanner",
+          "items": [
+            { "title": "Rings", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Earrings", "route": "/category/rings?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+          ]
+        },
+        {
+          "id": "gifts",
+          "title": "Gifts",
+          "items": [
+            { "title": "Birthday Gifts", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Anniversary Gifts", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Velentine's Gifts", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Gifts for Mother", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Gifts for Her", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Gifts for Him", "route": "/category/bracelets?tag=new",  "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        },
+        {
+          "id": "price",
+          "title": "Price",
+          "items": [
+            { "title": "Gifts Under 30k", "route": "/category/rings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Gifts Under 50k", "route": "/category/rings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" },
+            { "title": "Gifts Under 100k", "route": "/category/rings?tag=new", "image": "@/assets/menu/Cotton_Candy.jpg" }
+          ]
+        }
+      ]
+    },
+
+    "services": [
+      {
+        "id": "whatsapp",
+        "title": "WhatsApp Us",
+        "description": "Chat with us instantly for product details, styling tips, or quick assistance.",
+        "icon": "whatsapp",
+        "cta": "https://wa.me/91XXXXXXXXXX"
+      },
+      {
+        "id": "vault",
+        "title": "Vault Of Dreams",
+        "description": "Pay for 9 months, and get the 10th month free – your smart jewellery savings plan.",
+        "icon": "vault",
+        "cta": "/vault-of-dreams"
+      },
+      {
+        "id": "video-call",
+        "title": "Video Call",
+        "description": "Explore and shop jewellery live with our experts over a video call.",
+        "icon": "video",
+        "cta": "/video-call"
+      },
+      {
+        "id": "store-visit",
+        "title": "Visit Store",
+        "description": "Visit our stores to explore and try your favorite designs in person.",
+        "icon": "store",
+        "cta": "/store-locator"
+      }
+    ]
+  }
+}

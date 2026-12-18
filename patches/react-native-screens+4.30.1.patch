@@ -1,0 +1,24 @@
+diff --git a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenContainer.kt b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenContainer.kt
+index 6f935c1..275245d 100644
+--- a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenContainer.kt
++++ b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenContainer.kt
+@@ -303,7 +303,18 @@ open class ScreenContainer(
+         }
+ 
+         if (hasFragments) {
+-            transaction.commitNowAllowingStateLoss()
++            try {
++                transaction.commitNowAllowingStateLoss()
++            } catch (e: IllegalStateException) {
++                // Lucira patch: this container can be detached while the FragmentManager is
++                // already executing a transaction (Reanimated flushes Fabric mount items
++                // synchronously from an event fired in ScreenStackHeaderConfig.onAttachedToWindow,
++                // see react-native-reanimated#10316 / react-native-screens#2318). commitNow then
++                // throws "FragmentManager is already executing transactions" and crashes the app.
++                // The failed commitNow never marked the transaction committed, so queue the same
++                // removal to run right after the current transaction instead.
++                transaction.commitAllowingStateLoss()
++            }
+         }
+     }
+ 

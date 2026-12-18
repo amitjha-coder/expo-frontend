@@ -1,0 +1,110 @@
+diff --git a/node_modules/webengage-expo/ios/WebEngageAppDelegate.swift b/node_modules/webengage-expo/ios/WebEngageAppDelegate.swift
+index 1ea0b93..9bfa336 100644
+--- a/node_modules/webengage-expo/ios/WebEngageAppDelegate.swift
++++ b/node_modules/webengage-expo/ios/WebEngageAppDelegate.swift
+@@ -6,36 +6,46 @@ private let WEGExpoPluginVersion = "0.0.3"
+ public class WebEngageAppDelegate: ExpoAppDelegateSubscriber {
+     
+     var weBridge : WEGWebEngageBridge?
++    weak var previousNotificationDelegate: UNUserNotificationCenterDelegate?
+     
+-   public func application(_ application: UIApplication,
+-                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
++    public func application(_ application: UIApplication,
++                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+         
+         let autoRegister = Bundle.main.object(forInfoDictionaryKey: "WEGAutoRegister") as? Bool ?? true
+-        weBridge = WEGWebEngageBridge()
+-        WebEngage.sharedInstance().pushNotificationDelegate = self.weBridge!
+-        WebEngage.sharedInstance().application(UIApplication.shared,
+-                                                didFinishLaunchingWithOptions: launchOptions,
+-                                               notificationDelegate: self.weBridge!,
+-                                                autoRegister: autoRegister)
+-        initialiseWEGVersion();
++        if weBridge == nil {
++            weBridge = WEGWebEngageBridge()
++        }
++        if let bridge = self.weBridge {
++            WebEngage.sharedInstance().pushNotificationDelegate = bridge
++            WebEngage.sharedInstance().application(
++                application,
++                didFinishLaunchingWithOptions: launchOptions,
++                notificationDelegate: bridge,
++                autoRegister: autoRegister
++            )
++        }
++        initialiseWEGVersion()
+         if #available(iOS 10.0, *) {
+-            UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
++            let center = UNUserNotificationCenter.current()
++            if center.delegate !== self {
++                previousNotificationDelegate = center.delegate
++                center.delegate = self
++            }
+         }
+         return true 
+     }
+     
+     public func application(_ application: UIApplication, continue userActivity: NSUserActivity, restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void) -> Bool{
+         if let url = userActivity.webpageURL {
+-            WebEngage.sharedInstance().deeplinkManager.getAndTrackDeeplink(url, callbackBlock: { [self] location in
+-              //send location to react
++            WebEngage.sharedInstance().deeplinkManager.getAndTrackDeeplink(url, callbackBlock: { [weak self] location in
++                guard let self = self else { return }
+                 if self.weBridge == nil {
+-                  self.weBridge = WEGWebEngageBridge()
+-              }
+-                self.weBridge!.sendUniversalLinkLocation(location)
+-          })
++                    self.weBridge = WEGWebEngageBridge()
++                }
++                self.weBridge?.sendUniversalLinkLocation(location)
++            })
+         }
+-          
+-      return true
++        return true
+     }
+ 
+     private func initialiseWEGVersion() {
+@@ -45,24 +55,31 @@ public class WebEngageAppDelegate: ExpoAppDelegateSubscriber {
+ }
+ 
+ 
+-extension WebEngageAppDelegate:UNUserNotificationCenterDelegate{
+-    
++extension WebEngageAppDelegate: UNUserNotificationCenterDelegate {
+     
+     // Function to display notifications when the app is in the foreground
+-    
+     public func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+-        print("willPresent")
+         WEGManualIntegration.userNotificationCenter(center, willPresent: notification)
+-        completionHandler([.alert, .sound, .badge])
++        if let prev = previousNotificationDelegate, prev !== self,
++           prev.responds(to: #selector(UNUserNotificationCenterDelegate.userNotificationCenter(_:willPresent:withCompletionHandler:))) {
++            prev.userNotificationCenter?(center, willPresent: notification, withCompletionHandler: completionHandler)
++            return
++        }
++        if #available(iOS 14.0, *) {
++            completionHandler([.banner, .list, .sound, .badge])
++        } else {
++            completionHandler([.alert, .sound, .badge])
++        }
+     }
+     
+     // Function to handle notification taps
+-    
+     public func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
+-        print("didReceive")
+         WEGManualIntegration.userNotificationCenter(center, didReceive: response)
++        if let prev = previousNotificationDelegate, prev !== self,
++           prev.responds(to: #selector(UNUserNotificationCenterDelegate.userNotificationCenter(_:didReceive:withCompletionHandler:))) {
++            prev.userNotificationCenter?(center, didReceive: response, withCompletionHandler: completionHandler)
++            return
++        }
+         completionHandler()
+     }
+-    
+-
+ }
