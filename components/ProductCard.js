@@ -14,7 +14,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { globalLoginSheetRef } from "@/utils/globalRefs";
 import Shimmer from "./Shimmer";
 import { productImageZoomStyle, PRODUCT_TILE_TONE } from "@/lib/productImageZoom";
-import { pushPromoClick, pushProductClick, pushAddToWishlist, getProductSku } from "@/lib/analytics";
+import { pushPromoClick, pushProductClick, pushAddToWishlist, getProductSku, trackQuickAddClicked, trackViewSimilarClicked, trackProductVideoViewed } from "@/lib/analytics";
 import { ViewSimilarIcon, PlayOutlineIcon, DiscountBadgeIcon, ShoppingBagIcon, PlusIcon } from "./HeaderIcons";
 import { usePathname } from "expo-router";
 
@@ -677,6 +677,7 @@ function ProductCard({
                 location_id: "plp",
                 source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
               });
+              trackViewSimilarClicked();
               onShowSimilar(item);
             }}
           >
@@ -695,6 +696,13 @@ function ProductCard({
                 promo_name: item.title || "",
                 location_id: "plp",
                 source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
+              });
+              trackProductVideoViewed({
+                sectionName: "Product Listing",
+                productName: item.title || "",
+                productId: getProductSku(item) || String(item.id || item.handle || ""),
+                categoryName: item.productType || item.category || "",
+                categoryId: String(item.collectionId || item.categoryId || item.productType || ""),
               });
               handleVideoPress();
             }}
@@ -794,6 +802,14 @@ function ProductCard({
                     location_id: "plp",
                     source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
                   });
+                  trackQuickAddClicked({
+                    productName: item.title || "",
+                    productId: getProductSku(item) || String(item.id || item.handle || ""),
+                    categoryName: item.productType || item.category || "",
+                    categoryId: String(item.collectionId || item.categoryId || item.productType || ""),
+                    offerPrice: currentPrice,
+                    price: currentComparePrice || currentPrice,
+                  });
                   onQuickAdd(item, activeVariant?.color || selectedColor);
                 } else {
                   handleCardPress();
@@ -824,6 +840,7 @@ function ProductCard({
                     location_id: "plp",
                     source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
                   });
+                  trackViewSimilarClicked();
                   onShowSimilar(item);
                 }}
               >

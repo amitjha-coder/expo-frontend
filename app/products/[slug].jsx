@@ -61,7 +61,8 @@ import {
 } from "@/constants/drawerStyles";
 import Toast from 'react-native-toast-message';
 import * as Location from 'expo-location';
-import { pushPageView, pushProductView, pushPromoClick, logAddToCart, trackPriceBreakup, trackStoreVisit } from "@/lib/analytics";
+import { pushPageView, pushProductView, pushPromoClick, logAddToCart, trackPriceBreakup, trackStoreVisit, trackViewSimilarClicked, trackBookAppointmentClicked, trackBookTrialClicked } from "@/lib/analytics";
+import { computeDgrpPlan, formatInr } from "@/lib/dgrpApi";
 import { updateFloatingScroll, removeFloatingScroll } from "@/utils/stickyCtaHeight";
 import { openWhatsApp, buildProductWebUrl, setWhatsAppPageContext, clearWhatsAppPageContext } from "@/utils/whatsapp";
 import { createPdpStyleSheet, pdpIosValue } from "@/utils/pdpStyles";
@@ -369,6 +370,7 @@ const Product = () => {
       location_id: "pdp",
       source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
     });
+    trackViewSimilarClicked();
     setSimilarProduct(product);
     similarSheetRef.current?.present();
   }, []);
@@ -1187,6 +1189,53 @@ const Product = () => {
   const savingsAmount = showCompare ? compare - price : 0;
   const discountPercent = showCompare ? Math.round(((compare - price) / compare) * 100) : 0;
   const monthlyPlanAmount = price > 0 ? Math.round(price / 10) : 0;
+  const dgrpRaw = priceBreakup?.raw_breakup || {};
+  const dgrpGoldWeight = Number(
+    dgrpRaw?.metal?.weight ||
+    activeVariant?.metafields?.metal_weight ||
+    0
+  );
+  const dgrpGoldRate = Number(
+    dgrpRaw?.metal?.rate_per_gram ||
+    dgrpRaw?.metal?.rate ||
+    0
+  );
+  const dgrpDiamondCharges = Number(
+    dgrpRaw?.diamond?.final ||
+    dgrpRaw?.diamond?.cost ||
+    0
+  );
+  const dgrpDiamondCarat = Number(
+    dgrpRaw?.diamond?.carat ||
+    dgrpRaw?.diamond?.total_carat ||
+    activeVariant?.metafields?.diamond_carat ||
+    0
+  );
+  const dgrpDiamondPcs = Number(
+    dgrpRaw?.diamond?.pcs ||
+    dgrpRaw?.diamond?.total_pcs ||
+    0
+  );
+  const dgrpIsDiamond = Boolean(
+    dgrpDiamondCharges > 0 ||
+    dgrpDiamondCarat > 0 ||
+    dgrpDiamondPcs > 0 ||
+    String(product?.title || "").toLowerCase().includes("diamond") ||
+    String(product?.title || "").toLowerCase().includes("solitaire")
+  );
+  const dgrpKarat =
+    activeVariant?.metafields?.metal_purity ||
+    dgrpRaw?.metal?.purity ||
+    "";
+  const dgrpPlan = computeDgrpPlan({
+    price,
+    productType: product?.productType || product?.type || "",
+    title: product?.title || "",
+    tags: product?.tags || [],
+    goldWeight: dgrpGoldWeight,
+    isDiamond: dgrpIsDiamond,
+    karat: dgrpKarat,
+  });
   const availableSizes = Array.from(new Set(product?.variants?.map(v => v.size || v.selectedOptions?.find(o => o?.name?.toLowerCase() === "size")?.value).filter(Boolean)));
   const hasSizeOption = availableSizes.length > 0;
   const variantSKU = activeVariant?.sku
@@ -1672,14 +1721,14 @@ const Product = () => {
             </Pressable>
           </View>
 
-          {/* THIRD ROW: EDGE-TO-EDGE GOLD BAND (9=10 PLANS) */}
+          {/* THIRD ROW: EDGE-TO-EDGE GOLD BAND (9+1 PLAN) */}
           <Pressable
             style={styles.d5GoldBand}
             onPress={() => {
               pushPromoClick({
                 creative_name: "Lucira Gold Plan Sheet",
                 promo_id: "gold_plan_9_10",
-                promo_name: "9=10 Plans",
+                promo_name: "9+1 Plan",
                 location_id: "pdp",
                 source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
               });
@@ -1689,7 +1738,7 @@ const Product = () => {
             <View style={styles.d5GoldBandLeft}>
               <Image source={{ uri: LUCIRA_COIN_URL }} style={styles.d5LuciraCoin} contentFit="contain" cachePolicy="memory-disk" />
               <Text style={styles.d5GoldBandText} numberOfLines={1}>
-                <Text style={styles.d5PlanTitle}>9=10 Plans</Text>
+                <Text style={styles.d5PlanTitle}>9+1 Plan</Text>
                 <Text style={styles.d5PlanMuted}> · pay </Text>
                 <Text style={styles.d5PlanPay}>₹{monthlyPlanAmount.toLocaleString("en-IN")} × 9, </Text>
                 <Text style={styles.d5PlanFree}>1 month free</Text>
@@ -1697,6 +1746,79 @@ const Product = () => {
             </View>
             <Ionicons name="chevron-forward" size={15} color="#5C473A" />
           </Pressable>
+
+          {/* FOURTH ROW: DOUBLE GOLD RATE PROTECTION (DGRP) TEASER */}
+          {dgrpPlan.eligible && (
+            <Pressable
+              style={styles.dgrpTeaser}
+              onPress={() => {
+                pushPromoClick({
+                  creative_name: "DGRP PDP Teaser",
+                  promo_id: activeVariant?.sku || String(product?.shopifyId || product?.id || "dgrp_pdp_teaser"),
+                  promo_name: product?.title || "Double Gold Rate Protection",
+                  promo_position: "PDP",
+                  location_id: "pdp",
+                  product_id: String(product?.shopifyId || product?.id || ""),
+                  product_name: product?.title || "",
+                  sku: activeVariant?.sku || "",
+                  price: dgrpPlan.price,
+                  advance_amount: dgrpPlan.advanceAmount,
+                  monthly_emi: dgrpPlan.monthlyEmi,
+                  tenure_months: dgrpPlan.tenureMonths,
+                  locked_gold_rate: dgrpGoldRate,
+                  karat: dgrpKarat || "18KT",
+                  source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
+                });
+                const dgrpImage =
+                  activeVariant?.image?.url ||
+                  (typeof activeVariant?.image === "string" ? activeVariant.image : "") ||
+                  product?.featuredImage?.url ||
+                  (typeof product?.featuredImage === "string" ? product.featuredImage : "") ||
+                  product?.media?.[0]?.url ||
+                  "";
+                const dgrpPayload = {
+                  productId: product?.shopifyId || product?.id || "",
+                  variantId: activeVariant?.id || "",
+                  title: product?.title || "",
+                  handle: product?.handle || "",
+                  image: dgrpImage,
+                  sku: activeVariant?.sku || "",
+                  variantTitle: activeVariant?.title || `${dgrpKarat || "18KT"} ${selectedColor || "Yellow Gold"}`,
+                  productType: product?.productType || product?.type || "",
+                  price: dgrpPlan.price,
+                  tenureMonths: dgrpPlan.tenureMonths,
+                  advanceAmount: dgrpPlan.advanceAmount,
+                  monthlyEmi: dgrpPlan.monthlyEmi,
+                  lockedGoldRate: dgrpGoldRate,
+                  goldWeight: dgrpGoldWeight,
+                  goldPrice: Number(dgrpRaw?.metal?.cost || dgrpRaw?.metal?.value || 0),
+                  makingCharges: Number(dgrpRaw?.making_charges?.final || dgrpRaw?.making_charge?.value || 0),
+                  diamondCharges: dgrpDiamondCharges,
+                  diamondTotalPcs: dgrpDiamondPcs,
+                  diamondTotalCarat: dgrpDiamondCarat,
+                  gst: Number(dgrpRaw?.gst?.amount || dgrpRaw?.tax?.value || 0),
+                  isDiamond: dgrpPlan.isDiamond,
+                  karat: dgrpKarat || "18KT",
+                  color: selectedColor || activeVariant?.metafields?.metal_color || "Yellow Gold",
+                  size: selectedSize || "",
+                  giftTitle: "Free Silver Diamond Pendant",
+                };
+                router.push({
+                  pathname: "/dgrp",
+                  params: { payload: JSON.stringify(dgrpPayload) },
+                });
+              }}
+            >
+              <View style={styles.dgrpTeaserTop}>
+                <Text style={styles.dgrpTeaserTitle}>Double Gold Rate Protection</Text>
+                <Text style={styles.dgrpTeaserLink}>View plan</Text>
+              </View>
+              <Text style={styles.dgrpTeaserSub}>
+                <Text style={styles.dgrpTeaserBold}>₹{formatInr(dgrpPlan.advanceAmount)} today</Text>
+                {" · then ₹"}{formatInr(dgrpPlan.monthlyEmi)}/mo × {dgrpPlan.tenureMonths}
+              </Text>
+            </Pressable>
+          )}
         </View>
 
         {/* SIZE & CUSTOMIZATION SECTION */}
@@ -1850,103 +1972,86 @@ const Product = () => {
             </Pressable>
           </View>
 
-          {/* Combined Delivery & Store Card */}
-          <View style={styles.deliveryStoreCard}>
-            {/* ROW 1: Free Delivery */}
-            <Pressable
-              style={({ pressed }) => [
-                styles.deliveryStoreRow,
-                pressed && { backgroundColor: "#FAF7F5" },
-              ]}
-              onPress={() => deliveryLocationSheetRef.current?.present()}
-              accessibilityRole="button"
-              accessibilityLabel={pincode ? "Change delivery location" : "Enter delivery pincode"}
-            >
-              {pincode ? (
-                <Ionicons name="checkmark" size={16} color="#15803D" style={styles.deliveryStoreIcon} />
-              ) : (
-                <MaterialCommunityIcons name="truck-delivery-outline" size={17} color="#270F05" style={styles.deliveryStoreIcon} />
-              )}
+          {/* Card 1: Pincode / Delivery Availability */}
+          <Pressable
+            style={({ pressed }) => [
+              styles.deliveryPincodeCard,
+              pressed && { backgroundColor: "#F3F1EF" },
+            ]}
+            onPress={() => deliveryLocationSheetRef.current?.present()}
+            accessibilityRole="button"
+            accessibilityLabel={pincode ? "Change delivery location" : "Enter delivery pincode"}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={styles.deliveryPincodeTitle}>
+                {pincode ? (
+                  <>Free delivery by <Text style={styles.deliveryDateHighlight}>{getDeliveryDateString()}</Text></>
+                ) : (
+                  "Check delivery date & availability"
+                )}
+              </Text>
+              <Text style={styles.deliveryPincodeSub}>
+                {pincode ? "Insured shipping · tracked to your door" : "Enter pincode to see estimated delivery date"}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color="#9C918C" style={{ marginLeft: 8 }} />
+          </Pressable>
+
+          {/* Card 2: Find in a Store Near You */}
+          <View style={styles.storeFinderCard}>
+            <View style={styles.storeFinderTopRow}>
+              <Image
+                source={{
+                  uri:
+                    storeToShow?.image?.url ||
+                    (typeof storeToShow?.image === "string" ? storeToShow.image : "") ||
+                    "https://cdn.shopify.com/s/files/1/0739/8516/3482/files/store_5f7eef5f-e3ba-4088-8fc0-c2b42ce7624e.jpg",
+                }}
+                style={styles.storeFinderThumb}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+              />
               <View style={{ flex: 1 }}>
-                <Text style={styles.deliveryStoreTitle}>
-                  {pincode ? (
-                    <>Free delivery by <Text style={styles.deliveryDateHighlight}>{getDeliveryDateString()}</Text></>
-                  ) : (
-                    "Check delivery date & availability"
-                  )}
-                </Text>
-                <Text style={styles.deliveryStoreSubtitle}>
-                  {pincode ? "Insured shipping · tracked to your door" : "Enter pincode to see estimated delivery date"}
-                </Text>
+                <Text style={styles.storeFinderTitle}>Find in a store near you</Text>
+                {storeToShow && isStoreInStock ? (
+                  <Text style={styles.storeFinderInStock} numberOfLines={1}>
+                    In stock at {getStoreDisplayName(storeToShow).split(",")[0]}
+                  </Text>
+                ) : storeToShow ? (
+                  <Text style={styles.storeFinderSub} numberOfLines={1}>
+                    Nearest store: {getStoreDisplayName(storeToShow)}
+                  </Text>
+                ) : (
+                  <Text style={styles.storeFinderSub} numberOfLines={1}>
+                    Check real-time stock at Lucira stores
+                  </Text>
+                )}
               </View>
-              <Ionicons name="chevron-forward" size={13} color="#C4B8B4" style={{ alignSelf: "center", marginLeft: 4 }} />
-            </Pressable>
+            </View>
 
-            <View style={styles.deliveryStoreDivider} />
-
-            {/* ROW 2: Store Stock */}
             <Pressable
               style={({ pressed }) => [
-                styles.deliveryStoreRow,
-                pressed && { backgroundColor: "#FAF7F5" },
+                styles.checkAllStoresBtn,
+                pressed && { backgroundColor: "#F7F5F4" },
               ]}
               onPress={() => {
-                if (!pincode) {
-                  deliveryLocationSheetRef.current?.present();
-                } else {
-                  pushPromoClick({
-                    creative_name: "Check Store Availability Sheet",
-                    promo_id: "store_availability",
-                    promo_name: "Find In Store",
-                    location_id: "pdp",
-                    source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
-                  });
-                  storesSheetRef.current?.present();
-                }
+                pushPromoClick({
+                  creative_name: "Check Store Availability Sheet",
+                  promo_id: "store_availability",
+                  promo_name: "Find In Store",
+                  location_id: "pdp",
+                  source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
+                });
+                storesSheetRef.current?.present();
               }}
               accessibilityRole="button"
-              accessibilityLabel="Find in store"
+              accessibilityLabel="Check all stores"
             >
-              <Ionicons name="storefront-outline" size={16} color="#270F05" style={styles.deliveryStoreIcon} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.deliveryStoreTitle}>
-                  {pincode && storeToShow ? (
-                    <>
-                      {isStoreInStock ? (
-                        <>
-                          <Text style={{ color: "#15803D", fontWeight: "600" }}>In stock </Text>
-                          {"at "}
-                        </>
-                      ) : (
-                        "Nearest store "
-                      )}
-                      <Text style={{ fontWeight: "600" }}>{getStoreDisplayName(storeToShow)}</Text>
-                    </>
-                  ) : (
-                    <Text style={{ fontWeight: "600" }}>Find in a store near you</Text>
-                  )}
-                </Text>
-                <Text style={styles.deliveryStoreSubtitle}>
-                  {pincode && storeSubtitle ? storeSubtitle : "Check real-time stock at Lucira stores"}
-                </Text>
-              </View>
-              <Pressable
-                style={styles.findInStoreBtn}
-                onPress={(e) => {
-                  e?.stopPropagation?.();
-                  pushPromoClick({
-                    creative_name: "Check Store Availability Sheet",
-                    promo_id: "store_availability",
-                    promo_name: "Find In Store",
-                    location_id: "pdp",
-                    source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
-                  });
-                  storesSheetRef.current?.present();
-                }}
-              >
-                <Text style={styles.findInStoreText}>Find in store</Text>
-                <Ionicons name="chevron-forward" size={12} color="#270F05" style={{ marginLeft: 2 }} />
-              </Pressable>
+              <Ionicons name="storefront-outline" size={16} color="#270F05" />
+              <Text style={styles.checkAllStoresBtnText}>
+                Check all {allStores?.length > 0 ? allStores.length : 10} stores
+              </Text>
+              <Ionicons name="chevron-forward" size={14} color="#270F05" />
             </Pressable>
           </View>
         </View>
@@ -1999,6 +2104,7 @@ const Product = () => {
                       product_id: product?.shopifyId || product?.id,
                       product_category: product?.productType || product?.type || "",
                     });
+                    trackBookAppointmentClicked();
                     openWhatsApp("Hi, I want to book an appointment");
                   } else if (item.actionType === "home-trial") {
                     pushPromoClick({
@@ -2008,6 +2114,7 @@ const Product = () => {
                       location_id: "pdp",
                       source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
                     });
+                    trackBookTrialClicked();
                     openWhatsApp(`Hi, I'd like to book a free home trial for ${product?.title || ""}${productPageUrl ? ` ${productPageUrl}` : ""}`);
                   }
                 }}
@@ -2841,7 +2948,7 @@ const styles = createPdpStyleSheet({
   /* ================= SIZE & CUSTOMIZATION SECTION ================= */
   sizeCustomSection: {
     paddingHorizontal: 16,
-    marginTop: 18,
+    marginTop: 4,
   },
   sizeSectionHeader: {
     flexDirection: "row",
@@ -2929,8 +3036,6 @@ const styles = createPdpStyleSheet({
   /* ================= IN STOCK BANNER ================= */
   inStockBanner: {
     backgroundColor: "#E9F4EE",
-    borderWidth: 1,
-    borderColor: "#CBE7D6",
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -2963,7 +3068,6 @@ const styles = createPdpStyleSheet({
   },
   mtoBanner: {
     backgroundColor: "#FFFAEB",
-    borderColor: "#F6E3A6",
   },
   mtoDot: {
     backgroundColor: "#F59E0B",
@@ -3001,18 +3105,99 @@ const styles = createPdpStyleSheet({
     color: "#1F1A18",
     textDecorationLine: "underline",
   },
-  deliveryStoreCard: {
-    borderWidth: 1,
-    borderColor: "#EAE6E2",
+  deliveryPincodeCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FAFAFA",
     borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  deliveryPincodeTitle: {
+    fontFamily: "Figtree",
+    includeFontPadding: false,
+    fontSize: 14.5,
+    fontWeight: "500",
+    color: "#270F05",
+  },
+  deliveryPincodeSub: {
+    fontFamily: "Figtree",
+    includeFontPadding: false,
+    fontSize: 12.5,
+    fontWeight: "400",
+    color: "#7A6E68",
+    marginTop: 4,
+  },
+  storeFinderCard: {
+    backgroundColor: "#FAFAFA",
+    borderRadius: 14,
+    padding: 14,
+    marginTop: 12,
+    gap: 14,
+  },
+  storeFinderTopRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+  },
+  storeFinderThumb: {
+    width: 58,
+    height: 58,
+    borderRadius: 12,
+    backgroundColor: "#EFECE9",
+  },
+  storeFinderTitle: {
+    fontFamily: "Figtree",
+    includeFontPadding: false,
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#270F05",
+  },
+  storeFinderInStock: {
+    fontFamily: "Figtree",
+    includeFontPadding: false,
+    fontSize: 13.5,
+    fontWeight: "600",
+    color: "#15803D",
+    marginTop: 4,
+  },
+  storeFinderSub: {
+    fontFamily: "Figtree",
+    includeFontPadding: false,
+    fontSize: 13,
+    fontWeight: "400",
+    color: "#7A6E68",
+    marginTop: 4,
+  },
+  checkAllStoresBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    height: 44,
+    borderRadius: 12,
     backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#270F05",
+  },
+  checkAllStoresBtnText: {
+    fontFamily: "Figtree",
+    includeFontPadding: false,
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#270F05",
+  },
+  deliveryStoreCard: {
+    borderWidth: 0,
+    borderRadius: 14,
+    backgroundColor: "#FAFAFA",
     overflow: "hidden",
   },
   deliveryStoreRow: {
     flexDirection: "row",
     alignItems: "flex-start",
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingVertical: 13,
   },
   deliveryStoreIcon: {
     marginRight: 10,
@@ -3020,9 +3205,10 @@ const styles = createPdpStyleSheet({
   },
   deliveryStoreTitle: {
     fontFamily: "Figtree",
-    fontSize: 13,
-    color: "#1F1A18",
-    fontWeight: "400",
+    includeFontPadding: false,
+    fontSize: 13.5,
+    color: "#270F05",
+    fontWeight: "500",
   },
   deliveryDateHighlight: {
     fontWeight: "600",
@@ -3030,14 +3216,15 @@ const styles = createPdpStyleSheet({
   },
   deliveryStoreSubtitle: {
     fontFamily: "Figtree",
-    fontSize: 11,
+    includeFontPadding: false,
+    fontSize: 11.5,
     fontWeight: "400",
-    color: "#8C827A",
-    marginTop: 2,
+    color: "#7A6E68",
+    marginTop: 3,
   },
   deliveryStoreDivider: {
     height: 1,
-    backgroundColor: "#F2ECE7",
+    backgroundColor: "#EFECE9",
     marginHorizontal: 14,
   },
   findInStoreBtn: {
@@ -3601,6 +3788,47 @@ const styles = createPdpStyleSheet({
   d5LuciraCoin: {
     width: 22,
     height: 22,
+  },
+  dgrpTeaser: {
+    paddingTop: 14,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F2EEEB",
+    gap: 5,
+  },
+  dgrpTeaserTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  dgrpTeaserTitle: {
+    fontFamily: "Figtree",
+    includeFontPadding: false,
+    fontSize: 12,
+    fontWeight: "500",
+    color: "#8A6A3A",
+  },
+  dgrpTeaserLink: {
+    fontFamily: "Figtree",
+    includeFontPadding: false,
+    fontSize: 12,
+    fontWeight: "400",
+    color: "#1F1A18",
+    textDecorationLine: "underline",
+  },
+  dgrpTeaserSub: {
+    fontFamily: "Figtree",
+    includeFontPadding: false,
+    fontSize: 13,
+    fontWeight: "400",
+    color: "#6E5E59",
+  },
+  dgrpTeaserBold: {
+    fontFamily: "Figtree",
+    includeFontPadding: false,
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#2E1E1C",
   },
   d5CoinCircle: {
     width: 22,

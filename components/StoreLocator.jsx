@@ -7,7 +7,7 @@ import { COLORS, SIZES } from "@/constants/colors";
 import { router } from "expo-router";
 import Toast from "react-native-toast-message";
 import { API_BASE_URL } from "@/lib/api";
-import { pushPromoClick } from "@/lib/analytics";
+import { pushPromoClick, trackStoreDesignClicked, trackBookAppointmentClicked } from "@/lib/analytics";
 import { getWhatsAppUrl } from "@/utils/whatsapp";
 import Animated, { Easing, Extrapolation, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import Carousel from "react-native-reanimated-carousel";
@@ -459,6 +459,7 @@ export default function StoreLocatorSection() {
                   location_id: "homepage",
                   source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
                 });
+                trackStoreDesignClicked(activeStore.name || "");
                 handleLink(activeStore.designLink);
               }}
             >
@@ -482,6 +483,7 @@ export default function StoreLocatorSection() {
                 location_id: "homepage",
                 source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
               });
+              trackBookAppointmentClicked();
               const url = activeStore.appointmentLink || getWhatsAppUrl(`Hi, I would like to book an appointment at the ${storeName}`);
               handleLink(url);
             }}

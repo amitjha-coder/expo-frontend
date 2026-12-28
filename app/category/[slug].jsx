@@ -44,7 +44,7 @@ import ScrollBadge from "@/components/ScrollBadge";
 import { useInfiniteQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import Animated, { FadeInUp, FadeOutUp } from "react-native-reanimated";
 import FooterButton from "@/components/FooterButton";
-import { pushPromoClick, pushProductImpression, pushPageView, getProductSku, trackCategoryViewed } from "@/lib/analytics";
+import { pushPromoClick, pushProductImpression, pushPageView, getProductSku, trackCategoryViewed, trackFilterApplied } from "@/lib/analytics";
 
 const InjectedCategoriesBlock = ({ sections, bg, isPrice, currentSlug, theme, title }) => {
   const allItems = sections.reduce((acc, curr) => {
@@ -418,12 +418,15 @@ const Category = () => {
     if (products.length > 0) {
       if (categoryTrackedSlugRef.current !== slug) {
         categoryTrackedSlugRef.current = slug;
-        const categoryTitle = String(slug || "")
+        // The collection API returns the Shopify collection (GID + title) on the first
+        // page; the WebEngage Id must be its numeric id, not the slug.
+        const collectionInfo = data?.pages?.[0]?.collection;
+        const categoryTitle = collectionInfo?.title || String(slug || "")
           .split("-")
           .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : ""))
           .join(" ");
         trackCategoryViewed({
-          id: slug,
+          id: collectionInfo?.id || "",
           title: categoryTitle,
           productCount: totalProducts || products.length,
         });
@@ -530,6 +533,13 @@ const Category = () => {
     });
     const prev = selectedFilters[groupKey] || [];
     const exists = prev.some((o) => o.label === option.label);
+
+    if (!exists) {
+      trackFilterApplied({
+        filterValue: String(option?.label || option?.value || ""),
+        category: String(slug || ""),
+      });
+    }
 
     const updated = exists
       ? prev.filter((o) => o.label !== option.label)

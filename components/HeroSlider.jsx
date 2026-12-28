@@ -20,7 +20,7 @@ import { fetchWebsiteHeroBanners, heroSlideText } from "@/lib/heroBannerText";
 import Shimmer from "./Shimmer";
 
 import { COLORS } from "@/constants/colors";
-import { pushPromoClick } from "@/lib/analytics";
+import { pushPromoClick, trackBannerClicked } from "@/lib/analytics";
 
 const BANNER_ASPECT_RATIO = 447 / 358;
 
@@ -369,6 +369,13 @@ export default function HeroSlider() {
                       : Platform.OS === "android"
                       ? "Android"
                       : "Web",
+                });
+                trackBannerClicked({
+                  bannerName: item._heroText?.title || item.title || item.name || "Hero Banner",
+                  bannerCta: item.cta || item.ctaText || item.buttonText || "Shop Now",
+                  bannerId: String(
+                    item.id || item.href || item.link || item.url || `hero_slide_${index + 1}`
+                  ),
                 });
                 const target = item.href || item.link || item.url || "";
                 if (target) {

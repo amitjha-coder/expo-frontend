@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
 import { createCustomerAddressApi, updateCustomerAddressApi } from "@/lib/api";
+import { trackAddressAdded } from "@/lib/analytics";
 import AddressFormFields, {
   EMPTY_ADDRESS_FORM,
   ERROR_RED,
@@ -96,6 +97,12 @@ const AddressFormSheet = forwardRef(({ token, reload, optimisticUpdate }, ref) =
         reload(updatedAddress, false);
       } else {
         const newAddress = await createCustomerAddressApi(token, payload, isDefault);
+        trackAddressAdded({
+          city: payload.city,
+          state: payload.province,
+          country: payload.country || "India",
+          pincode: payload.zip,
+        });
         reload(newAddress, false);
       }
     } catch (_err) {

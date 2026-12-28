@@ -3,7 +3,7 @@ import { Platform } from "react-native";
 import { logout } from "@/store/slices/authSlice";
 import { clearCart } from "@/store/slices/cartSlice";
 import { clearWishlist } from "@/store/slices/wishlistSlice";
-import { persistor } from "@/store";
+import { store, persistor } from "@/store";
 import { pushLogout } from "@/lib/analytics";
 import { API_BASE_URL } from "@/lib/api";
 
@@ -31,16 +31,22 @@ const AUTH_STORAGE_KEYS = [
 
 export const performFullLogout = async (dispatch, router) => {
   try {
-    let storedUser = {};
-    let storedToken = "";
-    try {
-      const [rawUser, rawToken] = await Promise.all([
-        AsyncStorage.getItem("user"),
-        AsyncStorage.getItem("accessToken"),
-      ]);
-      if (rawUser) storedUser = JSON.parse(rawUser);
-      if (rawToken) storedToken = String(rawToken).trim();
-    } catch (_e) {}
+    // The logged-in user and token live in Redux (state.auth, persisted by
+    // redux-persist under "persist:root"). Nothing writes the plain "user" /
+    // "accessToken" AsyncStorage keys, so they are only a fallback.
+    const auth = store?.getState?.()?.auth || {};
+    let storedUser = auth.user || {};
+    let storedToken = String(auth.accessToken || "").trim();
+    if (!auth.user || !storedToken) {
+      try {
+        const [rawUser, rawToken] = await Promise.all([
+          AsyncStorage.getItem("user"),
+          AsyncStorage.getItem("accessToken"),
+        ]);
+        if (!auth.user && rawUser) storedUser = JSON.parse(rawUser) || {};
+        if (!storedToken && rawToken) storedToken = String(rawToken).trim();
+      } catch (_e) {}
+    }
 
     if (storedToken) {
       fetch(`${API_BASE_URL}/api/auth/logout`, {
@@ -55,7 +61,8 @@ export const performFullLogout = async (dispatch, router) => {
 
     await pushLogout({
       id: storedUser?.id,
-      phone: storedUser?.phone || storedUser?.mobile,
+      // auth.mobile is the number typed at OTP login, for users whose record has no phone.
+      phone: storedUser?.phone || storedUser?.mobile || storedUser?.mobileNumber || auth.mobile,
       email: storedUser?.email,
       firstName: storedUser?.firstName || storedUser?.first_name,
       lastName: storedUser?.lastName || storedUser?.last_name,

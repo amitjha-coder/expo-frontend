@@ -39,6 +39,7 @@ const MENU_ITEMS = [
   { id: "rewards", label: "Rewards", subtext: "Earn and manage Lucira coins", icon: "gift-outline", route: "/rewards", iconColor: "#B8821E", iconBg: "#FBF5E6" },
   { id: "wishlist", label: "Wishlist", subtext: "Your most loved jewellery", icon: "heart-outline", route: "/wishlist", iconColor: "#BE185D", iconBg: "#FDF0F6" },
   { id: "schemes", label: "My Schemes", subtext: "Manage your schemes", icon: "ticket-outline", route: "/my-scheme", iconColor: "#6D28D9", iconBg: "#F4F0FF" },
+  { id: "dgrp", label: "My DGRP Plans", subtext: "Track locked gold rate & installments", icon: "shield-checkmark-outline", route: "/my-dgrp", iconColor: "#8A6A3A", iconBg: "#FBF3EA" },
 ];
 
 export default function ProfileMenuPage() {
