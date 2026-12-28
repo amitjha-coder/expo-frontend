@@ -78,6 +78,7 @@ import {
   pushAddToWishlist,
   logBeginCheckout,
   logRemoveFromCart,
+  trackContactUsClicked,
   getAppSource,
   mapCartLine,
 } from "@/lib/analytics";
@@ -1087,6 +1088,8 @@ const ShoppingBagScreen = () => {
       location_id: "cart",
       source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
     });
+    const optionLabel = type === "call" ? "Call" : type === "whatsapp" ? "WhatsApp" : "Email";
+    trackContactUsClicked(optionLabel);
     if (type === 'call') Linking.openURL('tel:+919004436052');
     if (type === 'whatsapp') {
       const firstCartItem = cartItems.find((line) => !isInsuranceLine(line) && !isFreeGiftItem(line));

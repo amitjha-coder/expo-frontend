@@ -40,7 +40,7 @@ import { COLORS } from "@/constants/colors";
 import Shimmer from "@/components/Shimmer";
 import { ShoppingBagIcon } from "@/components/HeaderIcons";
 import Toast from "react-native-toast-message";
-import { pushPromoClick, logAddToCart } from "@/lib/analytics";
+import { pushPromoClick, logAddToCart, trackVariantSelected } from "@/lib/analytics";
 
 export const getColorKey = (value) => {
   if (!value || typeof value !== "string") return null;
@@ -343,13 +343,35 @@ const QuickAddSheet = forwardRef(
 
     useEffect(() => {
       if (!userSelectionPendingRef.current) return;
-      if (!activeVariant || !onVariantChange) return;
+      if (!activeVariant) return;
       userSelectionPendingRef.current = false;
-      onVariantChange({
-        variant: activeVariant,
-        color: selectedColor,
-        size: selectedSize,
+      trackVariantSelected({
+        productId: product?.shopifyId || product?.id || "",
+        productName: product?.title || "",
+        sku: activeVariant?.sku || "",
+        variantId: activeVariant?.id || "",
+        variantName: activeVariant?.title || [selectedColor, selectedSize].filter(Boolean).join(" / "),
+        color: selectedColor || "",
+        size: selectedSize ? String(selectedSize) : "",
+        categoryName: product?.productType || product?.type || "",
+        categoryId: product?.productType || product?.type || "",
+        price: Number(activeVariant?.price || product?.price || 0),
+        comparePrice: Number(
+          activeVariant?.compareAtPrice ||
+          activeVariant?.compare_price ||
+          product?.compareAtPrice ||
+          product?.compare_price ||
+          0
+        ),
+        location: locationId || "quick_add",
       });
+      if (onVariantChange) {
+        onVariantChange({
+          variant: activeVariant,
+          color: selectedColor,
+          size: selectedSize,
+        });
+      }
       // Report once per resolved variant; color/size are read from the same render.
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeVariant]);
@@ -731,17 +753,18 @@ const QuickAddSheet = forwardRef(
         });
 
         logAddToCart({
-          id: String(product?.id || ""),
+          shopifyId: product?.shopifyId,
+          id: String(product?.shopifyId || product?.id || ""),
           variantId: String(activeVariant?.id || ""),
           sku: activeVariant?.sku || payload?.product?.sku || "",
           title: product?.title || "",
           price: Number(payload.product.price || price || 0),
-          quantity: 1,
-          category: product?.type || product?.productType || "Jewelry",
-          productType: product?.type || product?.productType || "",
+          quantity: desiredQty,
+          category: product?.productType || product?.type || "Jewelry",
+          productType: product?.productType || product?.type || "",
           handle: product?.handle || "",
           image: activeVariant?.image || product?.featuredImage || product?.images?.[0] || "",
-          comparePrice: Number(activeVariant?.compare_price || activeVariant?.compareAtPrice || 0),
+          comparePrice: Number(payload.product.compareAtPrice || activeVariant?.compare_price || activeVariant?.compareAtPrice || compare || 0),
           source:
             Platform.OS === "ios"
               ? "iOS"

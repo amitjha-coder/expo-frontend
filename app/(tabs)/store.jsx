@@ -545,6 +545,7 @@ export default function StoreScreen() {
                               source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
                             });
                             trackStoreVisit({ store_name: store.name, action: "whatsapp" });
+                            trackContactUsClicked("WhatsApp");
                             handleLink(store.whatsappLink);
                           }}
                         >

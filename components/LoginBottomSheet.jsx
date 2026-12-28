@@ -22,7 +22,7 @@ import Toast from "react-native-toast-message";
 
 import { requestOtp, loginSuccess } from "@/store/slices/authSlice";
 import { sendOtpApi, verifyOtpApi, getCartSessionId, attachCartApi, registerCustomer, mergeWishlistApi } from "@/lib/api";
-import { logLogin, logSignUp, setAnalyticsUserId, pushPromoClick } from "@/lib/analytics";
+import { logLogin, logSignUp, setAnalyticsUserId, pushPromoClick, trackOtpRequested, trackOtpEntered } from "@/lib/analytics";
 import {
   isValidEmail,
   isValidMobile,
@@ -233,6 +233,7 @@ export const LoginBottomSheet = forwardRef(
       const res = await sendOtpApi(mobile, hash);
       if (res.type === "success") {
         syncAndroidSmsListenerMode(armedMode, res.smsMode);
+        trackOtpRequested({ mobile, method: "phone_otp", source: getAuthSource() });
         pushPromoClick({
           creative_name: "request otp button",
           promo_id: "login_request_otp",
@@ -273,6 +274,7 @@ export const LoginBottomSheet = forwardRef(
       const res = await sendOtpApi(mobile, hash);
       if (res.type === "success") {
         syncAndroidSmsListenerMode(armedMode, res.smsMode);
+        trackOtpRequested({ mobile, method: "phone_otp", source: getAuthSource() });
         Toast.show({
           type: "success",
           text1: "OTP Resent",
@@ -326,6 +328,7 @@ export const LoginBottomSheet = forwardRef(
       const res = await verifyOtpApi(mobile, otpString);
 
       if (res.status === "LOGIN") {
+        trackOtpEntered({ mobile, method: "phone_otp", source: getAuthSource() });
         const userData = res.user;
         const authToken = res.accessToken || res.token;
 
@@ -359,6 +362,7 @@ export const LoginBottomSheet = forwardRef(
           }
         }
       } else if (res.status === "REGISTER_REQUIRED") {
+        trackOtpEntered({ mobile, method: "phone_otp", source: getAuthSource() });
         setStep("register");
         Toast.show({ type: "info", text1: "Registration Required", text2: "Please complete your profile" });
       } else {

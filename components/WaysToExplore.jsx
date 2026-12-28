@@ -4,7 +4,7 @@ import { Image } from "expo-image";
 import { useSharedValue } from "react-native-reanimated";
 import Carousel, { Pagination } from "react-native-reanimated-carousel";
 import { COLORS, SIZES } from "@/constants/colors";
-import { pushPromoClick } from "@/lib/analytics";
+import { pushPromoClick, trackContactUsClicked } from "@/lib/analytics";
 import { openWhatsApp } from "@/utils/whatsapp";
 
 const WAYS = [
@@ -49,6 +49,7 @@ export default function WaysToExplore() {
   const handlePress = async (item) => {
     try {
       if (item?.message) {
+        trackContactUsClicked("WhatsApp");
         await openWhatsApp(item.message);
         return;
       }

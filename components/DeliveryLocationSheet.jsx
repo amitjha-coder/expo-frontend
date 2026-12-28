@@ -31,6 +31,7 @@ import * as Location from "expo-location";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSelector } from "react-redux";
 import { checkPincodeApi, fetchStoresApi } from "@/lib/api";
+import { trackContactUsClicked } from "@/lib/analytics";
 import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
 import {
   DRAWER_CONTAINER_STYLE,
@@ -756,6 +757,7 @@ export const DeliveryLocationSheet = forwardRef(({ onLocationSelect, initialPinc
                           style={styles.storeActionBtn}
                           onPress={(e) => {
                             e?.stopPropagation?.();
+                            trackContactUsClicked("Call");
                             Linking.openURL(store.callLink || `tel:${store.phone}`).catch(() => {});
                           }}
                           hitSlop={6}

@@ -33,6 +33,7 @@ import {
   pushPageView,
   pushPromoClick,
   logAddShippingInfo,
+  trackContactUsClicked,
   mapCartLine,
 } from "@/lib/analytics";
 import { openWhatsApp } from "@/utils/whatsapp";
@@ -266,6 +267,8 @@ export default function ShippingScreen() {
 
   const openContact = async (type) => {
     try {
+      const optionLabel = type === "call" ? "Call" : type === "whatsapp" ? "WhatsApp" : "Website";
+      trackContactUsClicked(optionLabel);
       if (type === "call") {
         await Linking.openURL("tel:+919004436052");
       } else if (type === "whatsapp") {

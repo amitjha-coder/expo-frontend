@@ -241,7 +241,7 @@ export default function SchemesLandingScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const user = useSelector((s) => s.auth?.user);
-  const token = useSelector((s) => s.auth?.token);
+  const token = useSelector((s) => s.auth?.accessToken || s.auth?.token);
 
   const userRef = useRef(user);
   const tokenRef = useRef(token);

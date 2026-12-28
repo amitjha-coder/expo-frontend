@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Platform, StyleSheet, Text, View, FlatList, ActivityIndicator, TouchableOpacity, RefreshControl } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -9,7 +9,7 @@ import { CART_TYPE, CART_INK } from "@/constants/cartType";
 import { THEME, THEME_UI } from "@/constants/appTheme";
 import { useSelector } from "react-redux";
 import { fetchCustomerProfile, fetchCustomerSchemes } from "@/lib/api";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { pushPageView, pushPromoClick } from "@/lib/analytics";
 
 function cleanPhoneNumber(raw) {
@@ -71,26 +71,35 @@ export default function MySchemesPage() {
   const [error, setError] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   
-  const { accessToken } = useSelector((state) => state.auth);
+  const { accessToken, user, mobile: authMobile } = useSelector((state) => state.auth);
   const router = useRouter();
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
-      if (!accessToken) {
+      if (!accessToken && !user?.phone && !user?.mobile && !authMobile) {
         setLoading(false);
         router.push("/login");
         return;
       }
-      
-      const profileData = await fetchCustomerProfile(accessToken);
-      const phone = profileData?.customer?.phone;
+
+      let phone = user?.phone || user?.mobile || authMobile || "";
+      if (accessToken) {
+        try {
+          const profileData = await fetchCustomerProfile(accessToken);
+          if (profileData?.customer?.phone) {
+            phone = profileData.customer.phone;
+          }
+        } catch (_profileErr) {
+          // Fall back to Redux user phone/mobile if profile fetch fails
+        }
+      }
 
       if (!phone) {
         setError("A phone number is not linked to your account.\nPlease add your phone number in My Profile to view schemes.");
         setSchemes([]);
         return;
       }
-      
+
       const cleanPhone = cleanPhoneNumber(phone);
       if (!cleanPhone || cleanPhone.length < 10) {
         setError("A valid phone number is not linked to your account.\nPlease update your phone number in My Profile to view schemes.");
@@ -111,16 +120,21 @@ export default function MySchemesPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, [accessToken, user?.phone, user?.mobile, authMobile, router]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [loadData])
+  );
 
   useEffect(() => {
-    loadData();
     pushPageView({
       page_name: "My Schemes",
       location_id: "my_schemes_page",
       source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
     });
-  }, [accessToken]);
+  }, []);
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -184,7 +198,7 @@ export default function MySchemesPage() {
         >
           <View style={styles.schemeCardHeader}>
             <View>
-              <Text style={styles.schemeCardCodeLabel}>{s.scheme_code || s.scheme_unique_code}</Text>
+              <Text style={styles.schemeCardCodeLabel}>{s.scheme_code || s.scheme_unique_code || s.document_no}</Text>
               <Text style={styles.schemeCardName}>{s.party_name || "—"}</Text>
             </View>
             <View style={styles.schemeCardHeaderRight}>
@@ -195,7 +209,7 @@ export default function MySchemesPage() {
           <View style={styles.schemeCardGrid}>
             <View style={styles.schemeCardCol}>
               <Text style={styles.schemeCardGridLabel}>Code</Text>
-              <Text style={styles.schemeCardGridValue}>{s.scheme_unique_code || "—"}</Text>
+              <Text style={styles.schemeCardGridValue}>{s.scheme_unique_code || s.document_no || "—"}</Text>
             </View>
             <View style={styles.schemeCardCol}>
               <Text style={styles.schemeCardGridLabel}>Amount</Text>
@@ -210,7 +224,7 @@ export default function MySchemesPage() {
   const renderSchemeDetail = () => {
     const s = selectedScheme;
     const details = s.scheme_monthly_details || [];
-    const displayName = s.scheme_display_name || `${s.scheme_unique_code || ""} | ${s.scheme_code || ""}`;
+    const displayName = s.scheme_display_name || `${s.scheme_unique_code || s.document_no || ""} | ${s.scheme_code || ""}`;
 
     return (
       <View style={styles.detailContainer}>

@@ -235,14 +235,15 @@ function ProductCard({
 
       if (added) {
         pushAddToWishlist({
-          item_id: String(productId || item.shopifyId || item.id || ""),
+          shopifyId: item.shopifyId,
+          item_id: String(item.shopifyId || productId || item.id || ""),
           sku: activeVariant?.sku || getProductSku(item),
           item_name: item.title || "",
           category: item.productType || item.type || "",
           productType: item.productType || item.type || "",
           price: currentPrice,
-          offer_price: currentComparePrice || currentPrice,
-          variantId: activeVariant?.id,
+          comparePrice: currentComparePrice || currentPrice,
+          variantId: activeVariant?.id || item.variantId || item.variants?.[0]?.id,
           handle: item.handle,
           image: item.image,
           source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
@@ -700,7 +701,7 @@ function ProductCard({
               trackProductVideoViewed({
                 sectionName: "Product Listing",
                 productName: item.title || "",
-                productId: getProductSku(item) || String(item.id || item.handle || ""),
+                productId: String(item.shopifyId || item.id || item.handle || ""),
                 categoryName: item.productType || item.category || "",
                 categoryId: String(item.collectionId || item.categoryId || item.productType || ""),
               });
@@ -804,11 +805,11 @@ function ProductCard({
                   });
                   trackQuickAddClicked({
                     productName: item.title || "",
-                    productId: getProductSku(item) || String(item.id || item.handle || ""),
+                    productId: String(item.shopifyId || item.id || item.handle || ""),
                     categoryName: item.productType || item.category || "",
                     categoryId: String(item.collectionId || item.categoryId || item.productType || ""),
-                    offerPrice: currentPrice,
-                    price: currentComparePrice || currentPrice,
+                    price: currentPrice,
+                    comparePrice: currentComparePrice || currentPrice,
                   });
                   onQuickAdd(item, activeVariant?.color || selectedColor);
                 } else {

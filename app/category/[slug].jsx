@@ -425,21 +425,54 @@ const Category = () => {
           .split("-")
           .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : ""))
           .join(" ");
+
+        // Resolve subcategories (when viewing a parent category) or sub_category_id (when viewing a sub-category).
+        let subCategoryId = "";
+        let subcategories = [];
+        if (menuData && slug) {
+          const slugRoute = `/category/${String(slug).toLowerCase()}`;
+          const directKey = Object.keys(menuData).find((k) => k.toLowerCase() === String(slug).toLowerCase());
+          if (directKey && Array.isArray(menuData[directKey]?.sections)) {
+            subcategories = menuData[directKey].sections
+              .flatMap((s) => s.items || [])
+              .map((it) => it?.title)
+              .filter(Boolean);
+          } else {
+            // Check if slug is a child item of one of the menu categories
+            for (const catKey of Object.keys(menuData)) {
+              const sections = menuData[catKey]?.sections || [];
+              const allItems = sections.flatMap((s) => s.items || []);
+              const matchedSub = allItems.find(
+                (it) => String(it?.route || "").toLowerCase() === slugRoute
+              );
+              if (matchedSub) {
+                subCategoryId = collectionInfo?.id || String(slug);
+                subcategories = [matchedSub.title || categoryTitle];
+                break;
+              }
+            }
+          }
+        }
+
         trackCategoryViewed({
           id: collectionInfo?.id || "",
           title: categoryTitle,
           productCount: totalProducts || products.length,
+          subCategoryId,
+          subcategories,
         });
       }
       pushProductImpression(
         products.slice(0, 20).map((p, idx) => ({
+          shopifyId: p.shopifyId,
           item_id: String(p.shopifyId || p.id || ""),
+          variantId: p.variantId || p?.variants?.[0]?.id || "",
           sku: getProductSku(p),
           item_name: p.title || "",
           handle: p.handle || "",
           category: p.category || p.productType || "Jewelry",
           price: Number(p.price || 0),
-          offer_price: Number(p.compare_price || p.comparePrice || p.compareAtPrice || p.price || 0),
+          comparePrice: Number(p.compare_price || p.comparePrice || p.compareAtPrice || p.price || 0),
           index_position: idx + 1,
           source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
         }))
@@ -537,7 +570,7 @@ const Category = () => {
     if (!exists) {
       trackFilterApplied({
         filterValue: String(option?.label || option?.value || ""),
-        category: String(slug || ""),
+        category: String(FILTER_CONFIG[groupKey]?.label || groupKey || slug || ""),
       });
     }
 

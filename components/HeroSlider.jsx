@@ -370,9 +370,17 @@ export default function HeroSlider() {
                       ? "Android"
                       : "Web",
                 });
+                const bannerTitle = item._heroText?.title || item.title || item.name || "Hero Banner";
+                const resolvedCta =
+                  item.cta ||
+                  item.ctaText ||
+                  item.buttonText ||
+                  item.button_text ||
+                  item._heroText?.cta ||
+                  (bannerTitle && bannerTitle !== "Hero Banner" ? `Explore ${bannerTitle}` : "Explore Collection");
                 trackBannerClicked({
-                  bannerName: item._heroText?.title || item.title || item.name || "Hero Banner",
-                  bannerCta: item.cta || item.ctaText || item.buttonText || "Shop Now",
+                  bannerName: bannerTitle,
+                  bannerCta: resolvedCta,
                   bannerId: String(
                     item.id || item.href || item.link || item.url || `hero_slide_${index + 1}`
                   ),

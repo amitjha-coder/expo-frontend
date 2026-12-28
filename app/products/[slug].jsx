@@ -61,7 +61,7 @@ import {
 } from "@/constants/drawerStyles";
 import Toast from 'react-native-toast-message';
 import * as Location from 'expo-location';
-import { pushPageView, pushProductView, pushPromoClick, logAddToCart, trackPriceBreakup, trackStoreVisit, trackViewSimilarClicked, trackBookAppointmentClicked, trackBookTrialClicked } from "@/lib/analytics";
+import { pushPageView, pushProductView, pushPromoClick, logAddToCart, trackPriceBreakup, trackStoreVisit, trackViewSimilarClicked, trackBookAppointmentClicked, trackBookTrialClicked, trackVariantSelected, trackContactUsClicked } from "@/lib/analytics";
 import { computeDgrpPlan, formatInr } from "@/lib/dgrpApi";
 import { updateFloatingScroll, removeFloatingScroll } from "@/utils/stickyCtaHeight";
 import { openWhatsApp, buildProductWebUrl, setWhatsAppPageContext, clearWhatsAppPageContext } from "@/utils/whatsapp";
@@ -784,10 +784,14 @@ const Product = () => {
 
     fetchVariantPricing(activeVariant.id)
       .then((data) => {
-        setPriceBreakup(data?.price_breakup || null);
-
-        // Optional: If you want dynamic price update:
-        // setDynamicPrice(data.price);
+        setPriceBreakup(
+          data?.price_breakup
+            ? {
+                ...data.price_breakup,
+                raw_breakup: data.raw_breakup || data.price_breakup.raw_breakup || null,
+              }
+            : null
+        );
       })
       .catch((err) => {
         console.error("Pricing fetch failed", err);
@@ -825,8 +829,12 @@ const Product = () => {
 
   /* ================= PDP ANALYTICS TRACKING ================= */
   const trackedProductRef = useRef(null);
+  const userVariantChangeRef = useRef(false);
   useEffect(() => {
     if (!product || (!product.id && !product.shopifyId)) return;
+    const resolvedVariant = activeVariant || product.defaultVariant || product?.variants?.[0];
+    // Wait until a variant with SKU/ID is available when product has variants, so sku & variantId are never blank.
+    if (!resolvedVariant?.id && Array.isArray(product.variants) && product.variants.length > 0) return;
     const prodId = String(product.shopifyId || product.id || "").replace("gid://shopify/Product/", "");
     const trackKey = `${productSlug}_${prodId}`;
     if (trackedProductRef.current === trackKey) return;
@@ -844,26 +852,36 @@ const Product = () => {
       source,
     });
 
+    const sellingPrice = Number(resolvedVariant?.price || product.price || 0);
+    const comparePrice = Number(
+      resolvedVariant?.compare_price ||
+      resolvedVariant?.compareAtPrice ||
+      product.compare_price ||
+      product.compareAtPrice ||
+      sellingPrice
+    );
+
     pushProductView({
+      shopifyId: product.shopifyId,
       product_id: prodId,
       product_name: prodName,
-      sku: activeVariant?.sku || product?.variants?.[0]?.sku || "",
+      sku: resolvedVariant?.sku || product?.variants?.[0]?.sku || "",
       productType: product.productType || product.type || "",
-      category: product.category || product.productType || "Jewelry",
-      price: Number(activeVariant?.price || product.price || 0),
-      offer_price: Number(activeVariant?.compare_price || activeVariant?.compareAtPrice || product.compare_price || product.compareAtPrice || product.price || 0),
-      // WebEngage productView / Product Viewed fields (website productViewData).
+      category: product.category || product.productType || product.type || "Jewelry",
+      price: sellingPrice,
+      comparePrice,
+      // WebEngage productView fields.
       handle: product.handle || productSlug,
-      variantId: activeVariant?.id || activeVariant?.shopifyId || "",
+      variantId: resolvedVariant?.id || resolvedVariant?.shopifyId || "",
       vendor: product.vendor || "",
-      image: activeVariant?.image || product?.featuredImage || product?.media?.[0]?.url || product?.images?.[0] || "",
+      image: resolvedVariant?.image || product?.featuredImage || product?.media?.[0]?.url || product?.images?.[0] || "",
       tags: product.tags || "",
       collections: Array.isArray(product.collections) ? product.collections.map((c) => c?.title || c).filter(Boolean) : "",
       totalVariants: Array.isArray(product.variants) ? product.variants.length : 0,
-      available: activeVariant?.availableForSale ?? activeVariant?.inStock ?? product?.inStock ?? true,
+      available: resolvedVariant?.availableForSale ?? resolvedVariant?.inStock ?? product?.inStock ?? true,
       source,
     });
-  }, [product?.id, product?.shopifyId, productSlug, activeVariant?.price]);
+  }, [product?.id, product?.shopifyId, productSlug, activeVariant?.id, activeVariant?.price]);
 
 
   /* ================= RENDER HELPERS (ADD HERE) ================= */
@@ -926,7 +944,12 @@ const Product = () => {
     return (
       <AnimatedPressable
         key={value}
-        onPress={() => setSelectedColor(value)}
+        onPress={() => {
+          if (value !== selectedColor) {
+            userVariantChangeRef.current = true;
+            setSelectedColor(value);
+          }
+        }}
         style={[
           styles.colorCard,
           isSelected && styles.activeCard,
@@ -958,7 +981,12 @@ const Product = () => {
     return (
       <AnimatedPressable
         key={value}
-        onPress={() => setSelectedSize(value)}
+        onPress={() => {
+          if (value !== selectedSize) {
+            userVariantChangeRef.current = true;
+            setSelectedSize(value);
+          }
+        }}
         style={[
           styles.sizeCard,
           isSelected && styles.activeCard,
@@ -996,7 +1024,26 @@ const Product = () => {
       return color === selectedColor;
     });
 
-    if (matched) setActiveVariant(matched);
+    if (matched) {
+      setActiveVariant(matched);
+      if (userVariantChangeRef.current) {
+        userVariantChangeRef.current = false;
+        trackVariantSelected({
+          productId: product?.shopifyId || product?.id || "",
+          productName: product?.title || "",
+          sku: matched.sku || "",
+          variantId: matched.id || "",
+          variantName: matched.title || [selectedColor, selectedSize].filter(Boolean).join(" / "),
+          color: selectedColor || "",
+          size: selectedSize ? String(selectedSize) : "",
+          categoryName: product?.productType || product?.type || product?.category || "",
+          categoryId: product?.productType || product?.type || "",
+          price: Number(matched.price || product?.price || 0),
+          comparePrice: Number(matched.compare_price || matched.compareAtPrice || product?.compare_price || product?.compareAtPrice || 0),
+          location: "pdp",
+        });
+      }
+    }
   }, [selectedColor, selectedSize, product]);
 
   // useEffect(() => {
@@ -1198,7 +1245,9 @@ const Product = () => {
   const dgrpGoldRate = Number(
     dgrpRaw?.metal?.rate_per_gram ||
     dgrpRaw?.metal?.rate ||
-    0
+    (dgrpGoldWeight > 0 && Number(dgrpRaw?.metal?.cost || dgrpRaw?.metal?.value || 0) > 0
+      ? Math.round(Number(dgrpRaw?.metal?.cost || dgrpRaw?.metal?.value) / dgrpGoldWeight)
+      : 0)
   );
   const dgrpDiamondCharges = Number(
     dgrpRaw?.diamond?.final ||
@@ -1281,25 +1330,25 @@ const Product = () => {
       product_image: typeof pbImage === "string" ? pbImage : "",
       // Pricing
       price: Number(activeVariant?.price || product?.price || 0),
-      offer_price: Number(raw.original_total || activeVariant?.compare_price || activeVariant?.compareAtPrice || activeVariant?.price || 0),
+      comparePrice: Number(raw.original_total || activeVariant?.compare_price || activeVariant?.compareAtPrice || activeVariant?.price || 0),
       // Price breakup values (same keys as the website)
-      metal_label: [mf.metal_purity, mf.metal_color].filter(Boolean).join(" "),
-      gold_rate_per_g: Number(raw.metal?.rate_per_gram || 0),
-      metal_price: Number(raw.metal?.cost || 0),
+      metal_label: [mf.metal_purity || raw.metal?.purity, mf.metal_color || selectedColor].filter(Boolean).join(" "),
+      gold_rate_per_g: Number(raw.metal?.rate_per_gram || raw.metal?.rate || 0),
+      metal_price: Number(raw.metal?.cost || raw.metal?.value || 0),
       diamond_price_original: Number(raw.diamond?.original || 0),
       diamond_price_final: Number(raw.diamond?.final || 0),
       diamond_discount_percent: Number(raw.diamond?.discount_percent || 0),
-      diamond_pcs: Number(raw.diamond?.pcs || 0),
+      diamond_pcs: Number(raw.diamond?.pcs || raw.diamond?.pieces || 0),
       making_charges_original: Number(making.original || 0),
       making_charges_final: Number(making.final || making.value || 0),
       making_charges_discount_pct: Number(making.discount_percent || 0),
-      gst_percent: Number(raw.gst?.percent || 0),
+      gst_percent: Number(raw.gst?.percent || raw.tax?.percent || 3),
       gst_amount: Number(raw.gst?.amount || raw.tax?.value || 0),
       gemstone_price_original: Number(raw.gemstone?.original || 0),
       gemstone_price_final: Number(raw.gemstone?.final || 0),
-      gemstone_pcs: Number(raw.gemstone?.pcs || 0),
+      gemstone_pcs: Number(raw.gemstone?.pcs || raw.gemstone?.pieces || 0),
       grand_total: Number(raw.total || activeVariant?.price || product?.price || 0),
-      savings_amount: 0,
+      savings_amount: Number(raw.total_savings || savingsAmount || 0),
       email: "",
       phone: "",
       source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
@@ -1593,17 +1642,18 @@ const Product = () => {
       const source = Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web";
 
       logAddToCart({
-        id: String(product?.id || product?.shopifyId || "").replace("gid://shopify/Product/", ""),
+        shopifyId: product?.shopifyId,
+        id: String(product?.shopifyId || product?.id || "").replace("gid://shopify/Product/", ""),
         variantId: String(activeVariant?.id || "").replace("gid://shopify/ProductVariant/", ""),
-        sku: activeVariant?.sku || "",
+        sku: activeVariant?.sku || product?.defaultVariant?.sku || "",
         title: product?.title || "",
         price: Number(activeVariant?.price || 0),
         quantity: 1,
         productType: product?.productType || product?.type || "",
-        category: product?.category || product?.productType || "Jewelry",
+        category: product?.category || product?.productType || product?.type || "Jewelry",
         // WebEngage addToCart fields (website atcData).
         handle: product?.handle || productSlug,
-        comparePrice: Number(activeVariant?.compare_price || activeVariant?.compareAtPrice || activeVariant?.price || 0),
+        comparePrice: Number(activeVariant?.compare_price || activeVariant?.compareAtPrice || product?.compare_price || product?.compareAtPrice || activeVariant?.price || 0),
         variantTitle: activeVariant?.title || "",
         vendor: product?.vendor || "",
         image: activeVariant?.image || product?.featuredImage || product?.media?.[0]?.url || "",
@@ -2105,6 +2155,7 @@ const Product = () => {
                       product_category: product?.productType || product?.type || "",
                     });
                     trackBookAppointmentClicked();
+                    trackContactUsClicked("WhatsApp");
                     openWhatsApp("Hi, I want to book an appointment");
                   } else if (item.actionType === "home-trial") {
                     pushPromoClick({
@@ -2115,6 +2166,7 @@ const Product = () => {
                       source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
                     });
                     trackBookTrialClicked();
+                    trackContactUsClicked("WhatsApp");
                     openWhatsApp(`Hi, I'd like to book a free home trial for ${product?.title || ""}${productPageUrl ? ` ${productPageUrl}` : ""}`);
                   }
                 }}
@@ -2366,6 +2418,7 @@ const Product = () => {
             location_id: "pdp",
             source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
           });
+          trackContactUsClicked("WhatsApp");
           await openWhatsApp(
             `Hi, I'd like more details on the: ${product?.title || ""}${productPageUrl ? ` ${productPageUrl}` : ""}`
           );
@@ -2872,6 +2925,7 @@ const Product = () => {
                                 location_id: "pdp",
                                 source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
                               });
+                              trackContactUsClicked("Call");
                               const phone = store.phone ? store.phone.replace(/[^0-9]/g, '') : "917304464910";
                               Linking.openURL(`tel:+${phone}`);
                             }}
@@ -2891,6 +2945,7 @@ const Product = () => {
                                 location_id: "pdp",
                                 source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
                               });
+                              trackContactUsClicked("WhatsApp");
                               openWhatsApp(
                                 `Hi, is the ${product?.title || ""} available to see at your ${displayName} store?${productPageUrl ? ` ${productPageUrl}` : ""}`
                               );

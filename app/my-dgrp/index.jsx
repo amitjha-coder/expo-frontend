@@ -30,7 +30,7 @@ import {
   verifyDgrpInstallmentPayment,
   verifyDgrpPreclosePayment,
 } from "@/lib/dgrpApi";
-import { pushPageView, pushPromoClick } from "@/lib/analytics";
+import { pushPageView, pushPromoClick, trackContactUsClicked } from "@/lib/analytics";
 import { trackWebEngage } from "@/lib/webengage";
 
 import { CART_INK } from "@/constants/cartType";
@@ -226,6 +226,7 @@ export default function MyDgrpPlansScreen() {
           plan_code: pending.planCode || "",
           amount: Number(pending.amount || 0),
           payment_type: "DGRP",
+          payment_mode: "DGRP",
         });
         Toast.show({ type: "success", text1: "Plan Pre-closed Successfully!" });
       } else {
@@ -244,6 +245,7 @@ export default function MyDgrpPlansScreen() {
           installment_number: pending.installmentNumber,
           amount: Number(pending.amount || 0),
           payment_type: "DGRP",
+          payment_mode: "DGRP",
         });
         Toast.show({ type: "success", text1: "Installment Paid!" });
       }
@@ -414,11 +416,12 @@ export default function MyDgrpPlansScreen() {
 
                 <TouchableOpacity
                   style={styles.supportRow}
-                  onPress={() =>
+                  onPress={() => {
+                    trackContactUsClicked("WhatsApp");
                     openWhatsApp(
                       `Hi Lucira, I need help with my DGRP plan ${plan.plan_code || ""}.`
-                    )
-                  }
+                    );
+                  }}
                 >
                   <Ionicons name="logo-whatsapp" size={14} color="#15803D" />
                   <Text style={styles.supportText}>Need help with this DGRP plan? Chat with us</Text>

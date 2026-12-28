@@ -29,7 +29,7 @@ import { StatusBar } from "expo-status-bar";
 import { useFocusStatusBar } from "@/hooks/useFocusStatusBar";
 import Shimmer from "@/components/Shimmer";
 import AccountHeader from "@/components/AccountHeader";
-import { pushPageView, pushPromoClick } from "@/lib/analytics";
+import { pushPageView, pushPromoClick, trackProfileUpdated } from "@/lib/analytics";
 import { CART_TYPE, CART_INK } from "@/constants/cartType";
 import { THEME, THEME_UI } from "@/constants/appTheme";
 import DateField from "@/components/DateField";
@@ -173,6 +173,12 @@ export default function MyProfilePage() {
 
       if (res?.customer) {
         dispatch({ type: "auth/setUser", payload: res.customer });
+        trackProfileUpdated({
+          step_1_date_of_birth: milestones.dob || "",
+          step_1_anniversary_date: milestones.doa || "",
+          step_1_gender: "",
+          step_1_is_married: Boolean(milestones.doa),
+        });
         Toast.show({ type: "success", text1: "Success", text2: "Your profile has been updated." });
       }
     } catch (err) {
@@ -221,6 +227,13 @@ export default function MyProfilePage() {
         saveProfileDraftCache(user?.id || customerId, milestonePatch),
         completeProfileReward(milestonePatch, customerId, accessToken),
       ]);
+
+      trackProfileUpdated({
+        step_1_date_of_birth: milestones.dob || "",
+        step_1_anniversary_date: milestones.doa || "",
+        step_1_gender: "",
+        step_1_is_married: isMarried,
+      });
 
       Toast.show({ type: "success", text1: "Success", text2: "Your details have been saved." });
 

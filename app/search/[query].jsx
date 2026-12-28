@@ -197,6 +197,8 @@ export default function SearchResults() {
     }
   }, [filters]);
 
+  const lastTrackedSearchRef = useRef("");
+
   useEffect(() => {
     pushPageView({
       page_name: "PLP",
@@ -205,26 +207,43 @@ export default function SearchResults() {
       query: searchQuery,
       source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
     });
-
-    if (searchQuery && searchQuery.trim().length >= 2) {
-      logSearch({
-        search_term: searchQuery.trim(),
-        source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
-      });
-    }
   }, [searchQuery]);
+
+  // Fire Searched Product after results load so Total Items reflects the real count (not 0).
+  useEffect(() => {
+    const term = String(searchQuery || "").trim();
+    if (term.length < 2 || isLoading || !data?.pages?.[0]) return;
+    if (lastTrackedSearchRef.current === term) return;
+    lastTrackedSearchRef.current = term;
+
+    const firstPage = data.pages[0];
+    const resolvedTotal =
+      typeof firstPage?.pagination?.total === "number"
+        ? firstPage.pagination.total
+        : typeof firstPage?.totalProducts === "number"
+          ? firstPage.totalProducts
+          : products.length;
+
+    logSearch({
+      search_term: term,
+      totalItems: resolvedTotal,
+      source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
+    });
+  }, [searchQuery, isLoading, data?.pages, products.length]);
 
   useEffect(() => {
     if (products.length > 0) {
       pushProductImpression(
         products.slice(0, 20).map((p, idx) => ({
+          shopifyId: p.shopifyId,
           item_id: String(p.shopifyId || p.id || ""),
+          variantId: p.variantId || p?.variants?.[0]?.id || "",
           sku: getProductSku(p),
           item_name: p.title || "",
           handle: p.handle || "",
           category: p.category || p.productType || "Jewelry",
           price: Number(p.price || 0),
-          offer_price: Number(p.compare_price || p.comparePrice || p.compareAtPrice || p.price || 0),
+          comparePrice: Number(p.compare_price || p.comparePrice || p.compareAtPrice || p.price || 0),
           index_position: idx + 1,
           source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
         }))

@@ -13,6 +13,8 @@ import {
   createOrnaverseEnrollment, 
   fetchOrnaverseEnrollments, 
   createOrnaverseReceipt,
+  fetchOrnaverseCustomer,
+  createOrnaverseCustomer,
   API_BASE_URL,
 } from "@/lib/api";
 import { COLORS } from "@/constants/colors";
@@ -24,10 +26,18 @@ import { pushPageView, pushPromoClick, trackSchemeFailed, trackSchemeSuccess } f
 
 const MAX_INSTALLMENT_AMOUNT = 19000;
 
+const toTenDigitPhone = (raw) => {
+  if (!raw) return "";
+  const digits = String(raw).replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
+  if (digits.length === 11 && digits.startsWith("0")) return digits.slice(1);
+  return digits.length > 10 ? digits.slice(-10) : digits;
+};
+
 export default function PaymentScreen() {
   const router = useRouter();
   const user = useSelector((s) => s.auth?.user);
-  const token = useSelector((s) => s.auth?.token);
+  const token = useSelector((s) => s.auth?.accessToken || s.auth?.token);
 
   const [enrollment, setEnrollment] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -53,7 +63,7 @@ export default function PaymentScreen() {
           setEnrollment(JSON.parse(stored));
         } else {
           Alert.alert("Error", "Enrollment data missing.");
-          router.replace("/schemes");
+          router.replace("/(tabs)/schemes");
         }
       } catch (err) {
         console.error(err);
@@ -171,7 +181,7 @@ export default function PaymentScreen() {
         setLoading(true);
 
         // 3. Verify Signature
-        await fetch(`${API_BASE_URL}/api/schemes/razorpay/verify`, {
+        const verifyRes = await fetch(`${API_BASE_URL}/api/schemes/razorpay/verify`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -180,12 +190,37 @@ export default function PaymentScreen() {
             razorpay_signature: data.razorpay_signature,
           }),
         });
+        const verifyJson = await verifyRes.json().catch(() => ({}));
+        if (!verifyRes.ok || !verifyJson?.success) {
+          throw new Error(verifyJson?.error || "Payment verification failed");
+        }
 
         // 4. Create Enrollment in Ornaverse
         const now = new Date();
         const tenure = 9;
-        const amount = enrollment.amount;
-        const partyId = enrollment.party_id;
+        const amount = Number(enrollment.amount);
+        const mobile10 = toTenDigitPhone(enrollment.mobile || enrollment.phone || user?.mobile || user?.phone);
+        let partyId = enrollment.party_id;
+
+        // Safety net: resolve party_id from Ornaverse if missing in AsyncStorage draft
+        if (!partyId && mobile10) {
+          const existingCust = await fetchOrnaverseCustomer(mobile10, token).catch(() => null);
+          partyId = existingCust?.Entity?.party_id || existingCust?.Entities?.[0]?.party_id || null;
+          if (!partyId) {
+            const createdCust = await createOrnaverseCustomer({
+              first_name: enrollment.firstName || user?.firstName || user?.name || mobile10,
+              last_name: user?.lastName || "",
+              email: enrollment.email || user?.email || `${mobile10}@lucira.internal`,
+              phone: mobile10,
+              address: enrollment.address || "",
+              city: enrollment.city || "",
+              state: enrollment.state || "",
+              zip: enrollment.pincode || "",
+            }, token);
+            partyId = createdCust?.party_id || createdCust?.EntityId || null;
+          }
+        }
+        if (!partyId) throw new Error("Customer profile (party_id) missing for scheme enrollment");
 
       const months = Array.from({ length: tenure }).map((_, i) => {
         const d = new Date(now);
@@ -207,8 +242,8 @@ export default function PaymentScreen() {
         tenure,
         scheme_monthly_details: months,
         bonus_value: amount,
-        mobile: user?.mobile || user?.phone,
-        party_name: enrollment.party_name || user?.name || user?.firstName,
+        mobile: mobile10,
+        party_name: enrollment.party_name || user?.name || user?.firstName || mobile10,
         scheme_code: "9+1",
         max_installment_amount: MAX_INSTALLMENT_AMOUNT,
         nominee: !!enrollment.nominee_name,
@@ -218,6 +253,7 @@ export default function PaymentScreen() {
 
       const ornaEnrollRes = await createOrnaverseEnrollment(enrollmentPayload, token);
       const ornaEnrollId = ornaEnrollRes?.EntityId;
+      if (!ornaEnrollId) throw new Error("Failed to create scheme enrollment in Ornaverse");
 
       // 5. Get Enrolled Scheme to find next unpaid month
       const ornaSchemesRes = await fetchOrnaverseEnrollments(partyId, token);
@@ -225,19 +261,19 @@ export default function PaymentScreen() {
       const matchedScheme = ornaSchemes.find(s => String(s.scheme_enrollment_id) === String(ornaEnrollId));
       
       if (!matchedScheme) throw new Error("Enrolled scheme not found in Ornaverse");
-      const unpaidMonth = matchedScheme.scheme_monthly_details.find(m => !m.payment_made);
+      const unpaidMonth = (matchedScheme.scheme_monthly_details || []).find(m => !m.payment_made);
       if (!unpaidMonth) throw new Error("No pending installment found");
 
-      // 6. Create Receipt
+      // 6. Create Receipt (company_id: 1 matches website & live Ornaverse HO online schemes)
       const receiptPayload = {
         Entity: {
           document_no: 123,
           document_date: new Date().toISOString(),
           document_id: 99,
-          mobile: user?.mobile || user?.phone,
+          mobile: mobile10,
           party_id: String(partyId),
-          party_name: enrollment.party_name || user?.name || user?.firstName,
-          email: user?.email || "",
+          party_name: enrollment.party_name || user?.name || user?.firstName || mobile10,
+          email: enrollment.email || user?.email || "",
           phone_code: "91",
           pan_no: null,
           address: enrollment.address,
@@ -256,23 +292,23 @@ export default function PaymentScreen() {
             ledger_id: 154,
             bank_pos: 5,
             code: data.razorpay_payment_id,
-            mode_name: "UPI", // Simplified
+            mode_name: "UPI",
             mode_type: 2,
           }],
           currency_id: "103",
           exchange_rate: 1,
           ledger_id: 154,
-          company_id: 2,
+          company_id: 1,
           scheme_type: "1",
-          scheme_unique_code: matchedScheme.scheme_unique_code,
+          scheme_unique_code: matchedScheme.scheme_unique_code || matchedScheme.document_no || "",
         }
       };
 
       const ornaReceiptRes = await createOrnaverseReceipt(receiptPayload, token);
 
-      // 7. Save to MongoDB
+      // 7. Save payment record in backend
       await savePaymentRecord({
-        customer: { ...user, party_id: enrollment.party_id },
+        customer: { ...user, mobile: mobile10, phone: mobile10, party_id: partyId },
         payment_status: "success",
         payment_verified: true,
         subscription: { id: data.razorpay_subscription_id },
@@ -282,15 +318,16 @@ export default function PaymentScreen() {
         enrolled_scheme: matchedScheme,
         receipt_create_payload: receiptPayload,
         receipt_create_result: ornaReceiptRes,
-        receiptEntityId: ornaReceiptRes?.EntityId || null,
+        receipt_entity_id: ornaReceiptRes?.EntityId || null,
       });
 
       // 8. Save success state
       await AsyncStorage.setItem("scheme_payment_success_data", JSON.stringify({
-        customer: { ...user, party_id: enrollment.party_id },
+        customer: { ...user, mobile: mobile10, phone: mobile10, party_id: partyId },
         amount: enrollment.amount,
         enrollmentEntityId: ornaEnrollId,
-        receiptEntityId: ornaReceiptRes?.EntityId || null
+        receiptEntityId: ornaReceiptRes?.EntityId || null,
+        payment_id: data.razorpay_payment_id || "",
       }));
 
       trackSchemeSuccess({

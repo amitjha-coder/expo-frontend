@@ -161,6 +161,12 @@ export default function DgrpCheckoutScreen() {
     [productData, currentPrice]
   );
 
+  const resolvedGoldRate =
+    Number(productData.lockedGoldRate || 0) ||
+    (Number(productData.goldWeight || 0) > 0 && Number(productData.goldPrice || 0) > 0
+      ? Math.round(Number(productData.goldPrice) / Number(productData.goldWeight))
+      : 0);
+
   // Track page view & fetch live DGRP config
   useEffect(() => {
     pushPageView({
@@ -176,9 +182,10 @@ export default function DgrpCheckoutScreen() {
       advance_amount: advanceAmount,
       monthly_emi: monthlyEmi,
       tenure_months: tenureMonths,
-      locked_gold_rate: Number(productData.lockedGoldRate || 0),
+      locked_gold_rate: resolvedGoldRate,
       karat: productData.karat || "",
       payment_type: "DGRP",
+      payment_mode: "DGRP",
     });
     fetchDgrpConfig()
       .then((cfg) => {
@@ -229,6 +236,7 @@ export default function DgrpCheckoutScreen() {
     setStep(2);
     logBeginCheckout({
       payment_type: "DGRP",
+      payment_mode: "DGRP",
       totalAmount: advanceAmount,
       items: [analyticsItem],
       coupon: "NA",
@@ -242,10 +250,12 @@ export default function DgrpCheckoutScreen() {
       advance_amount: advanceAmount,
       monthly_emi: monthlyEmi,
       tenure_months: tenureMonths,
-      locked_gold_rate: Number(productData.lockedGoldRate || 0),
+      locked_gold_rate: resolvedGoldRate,
       karat: productData.karat || "",
+      payment_type: "DGRP",
+      payment_mode: "DGRP",
     });
-  }, [advanceAmount, analyticsItem, currentPrice, monthlyEmi, productData, source, tenureMonths]);
+  }, [advanceAmount, analyticsItem, currentPrice, monthlyEmi, productData, resolvedGoldRate, source, tenureMonths]);
 
   // Resume to Step 2 automatically right after login completes
   useEffect(() => {
@@ -519,6 +529,7 @@ export default function DgrpCheckoutScreen() {
         monthly_emi: monthlyEmi,
         tenure_months: tenureMonths,
         payment_type: "DGRP",
+        payment_mode: "DGRP",
       });
 
       setSuccessPlan(verifyRes?.plan || verifyRes || {});
