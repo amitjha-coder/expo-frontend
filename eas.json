@@ -38,6 +38,7 @@
       },
       "distribution": "internal",
       "channel": "preview",
+      "environment": "preview",
       "env": {
         "EXPO_PUBLIC_API_BASE_URL": "https://server.lucirajewelry.com",
         "EXPO_PUBLIC_WEBENGAGE_LICENSE_CODE": "76ab8b1",
