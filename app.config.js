@@ -89,6 +89,10 @@ module.exports = ({ config }) => {
     process.env.EAS_BUILD_PROFILE === "development" ||
     (!process.env.EAS_BUILD && process.env.NODE_ENV === "development");
 
+  const isWebEngageDebug =
+    String(process.env.EXPO_PUBLIC_WEBENGAGE_DEBUG || "").trim().toLowerCase() === "true" ||
+    process.env.EAS_BUILD_PROFILE === "webengage-debug";
+
   if (licenseCode) {
     plugins.push([
       "./node_modules/webengage-expo/src/withWebEngage.js",
@@ -98,7 +102,7 @@ module.exports = ({ config }) => {
         },
         ios: {
           WEGLicenseCode: licenseCode,
-          WEGLogLevel: "DEFAULT",
+          WEGLogLevel: isWebEngageDebug ? "VERBOSE" : "DEFAULT",
           WEGEnvironment: iosEnv,
           // The app asks for notification permission itself (expo-notifications in
           // app/_layout.jsx); WebEngage still registers for the APNs token.
@@ -108,7 +112,7 @@ module.exports = ({ config }) => {
           manifest: {
             "com.webengage.sdk.android.environment": region,
             "com.webengage.sdk.android.key": licenseCode,
-            "com.webengage.sdk.android.debug": false,
+            "com.webengage.sdk.android.debug": isWebEngageDebug,
           },
         },
       },

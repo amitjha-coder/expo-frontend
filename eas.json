@@ -32,6 +32,20 @@
         "WEBENGAGE_DISABLE_SPM": "true"
       }
     },
+    "webengage-debug": {
+      "android": {
+        "buildType": "apk"
+      },
+      "distribution": "internal",
+      "channel": "preview",
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://server.lucirajewelry.com",
+        "EXPO_PUBLIC_WEBENGAGE_LICENSE_CODE": "76ab8b1",
+        "EXPO_PUBLIC_WEBENGAGE_ENV": "us",
+        "EXPO_PUBLIC_WEBENGAGE_DEBUG": "true",
+        "WEBENGAGE_DISABLE_SPM": "true"
+      }
+    },
     "production": {
       "android": {
         "buildType": "app-bundle"
