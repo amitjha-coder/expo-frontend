@@ -2,13 +2,13 @@
   "expo": {
     "name": "lucira",
     "slug": "lucira",
-    "version": "1.6.6",
+    "version": "1.7.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "lucira",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "buildNumber": "21",
+      "buildNumber": "25",
       "supportsTablet": false,
       "bundleIdentifier": "app.lucira.jewelry",
       "googleServicesFile": "./GoogleService-Info.plist",
@@ -26,7 +26,7 @@
       }
     },
     "android": {
-      "versionCode": 26,
+      "versionCode": 27,
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
