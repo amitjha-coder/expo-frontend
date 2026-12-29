@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "lucira",
-    "slug": "lucira",
+    "slug": "lucira-app",
     "version": "1.7.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -166,18 +166,18 @@
         }
       },
       "eas": {
-        "projectId": "25279a04-27ef-4b61-8099-f9437b2430e4"
+        "projectId": "0caa1a75-8898-4bbe-84ff-7d517e80a4b0"
       }
     },
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/25279a04-27ef-4b61-8099-f9437b2430e4",
+      "url": "https://u.expo.dev/0caa1a75-8898-4bbe-84ff-7d517e80a4b0",
       "enabled": true,
       "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0
     },
-    "owner": "lucirajewelry"
+    "owner": "harshtandel9503s-team"
   }
 }
