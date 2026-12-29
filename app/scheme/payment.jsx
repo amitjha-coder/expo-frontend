@@ -23,6 +23,7 @@ import { CART_TYPE, CART_INK } from "@/constants/cartType";
 import { SCHEME, SCHEME_UI } from "@/constants/schemeTheme";
 import CheckoutHeader from "@/components/CheckoutHeader";
 import { pushPageView, pushPromoClick, trackSchemeFailed, trackSchemeSuccess } from "@/lib/analytics";
+import { buildSchemeMonths } from "@/lib/schemeApi";
 
 const MAX_INSTALLMENT_AMOUNT = 19000;
 
@@ -100,32 +101,27 @@ export default function PaymentScreen() {
 
     setLoading(true);
     try {
-      // 1. Create Subscription
-      const subRes = await fetch(`${API_BASE_URL}/api/schemes/razorpay/subscription`, {
+      // 1. One-time payment for the first installment. No autopay: the customer pays each
+      // later month from My Schemes.
+      const orderRes = await fetch(`${API_BASE_URL}/api/schemes/razorpay/enrollment-order`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          amount: enrollment.amount,
-          tenure: 9,
-          customer_mobile: user?.mobile || user?.phone,
-          customer_name: user?.name || user?.firstName,
-          customer_email: user?.email,
-          customer: {
-            mobile: user?.mobile || user?.phone,
-            name: user?.name || user?.firstName,
-            email: user?.email,
-          },
+          amount: Number(enrollment.amount),
+          customer_mobile: toTenDigitPhone(enrollment.mobile || enrollment.phone || user?.mobile || user?.phone),
         }),
       });
-      
-      const subscriptionData = await subRes.json();
-      if (!subscriptionData.subscription_id) throw new Error("No subscription created");
+
+      const order = await orderRes.json().catch(() => ({}));
+      if (!orderRes.ok || !order.order_id) throw new Error(order?.error || "Could not start the payment. Please try again.");
 
       const options = {
-        key: subscriptionData.key_id,
-        subscription_id: subscriptionData.subscription_id,
+        key: order.key_id,
+        order_id: order.order_id,
+        amount: order.amount,
+        currency: order.currency,
         name: "Lucira Jewelry",
-        description: "Vault of Dreams Scheme",
+        description: "Vault of Dreams - 1st installment",
         prefill: {
           name: user?.name || user?.firstName || "Customer",
           contact: user?.mobile || user?.phone,
@@ -165,7 +161,6 @@ export default function PaymentScreen() {
           amount: enrollment?.amount || 0,
           scheme_id: enrollment?.schemeId || enrollment?.id || "",
           tenure: "9",
-          subscription_id: data?.metadata?.subscription_id || razorpayOptions?.subscription_id || "",
           failure_reason: data?.description || data?.reason || "Razorpay payment failed",
         });
         Alert.alert("Payment Failed", data.description || "The payment process was cancelled or failed.");
@@ -186,7 +181,7 @@ export default function PaymentScreen() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             razorpay_payment_id: data.razorpay_payment_id,
-            razorpay_subscription_id: data.razorpay_subscription_id,
+            razorpay_order_id: data.razorpay_order_id,
             razorpay_signature: data.razorpay_signature,
           }),
         });
@@ -222,15 +217,7 @@ export default function PaymentScreen() {
         }
         if (!partyId) throw new Error("Customer profile (party_id) missing for scheme enrollment");
 
-      const months = Array.from({ length: tenure }).map((_, i) => {
-        const d = new Date(now);
-        d.setMonth(d.getMonth() + i);
-        return {
-          month_id: d.getMonth() + 1,
-          month_amount: amount,
-          due_date: d.toISOString(),
-        };
-      });
+      const months = buildSchemeMonths(now, tenure, amount);
 
       const enrollmentPayload = {
         document_date: now.toISOString(),
@@ -248,7 +235,6 @@ export default function PaymentScreen() {
         max_installment_amount: MAX_INSTALLMENT_AMOUNT,
         nominee: !!enrollment.nominee_name,
         nominee_age: enrollment.nominee_age,
-        subscription_id: data.razorpay_subscription_id
       };
 
       const ornaEnrollRes = await createOrnaverseEnrollment(enrollmentPayload, token);
@@ -311,7 +297,6 @@ export default function PaymentScreen() {
         customer: { ...user, mobile: mobile10, phone: mobile10, party_id: partyId },
         payment_status: "success",
         payment_verified: true,
-        subscription: { id: data.razorpay_subscription_id },
         razorpay_payment: data,
         enrollment_payload: enrollmentPayload,
         enrollment_result: ornaEnrollRes,
@@ -334,7 +319,6 @@ export default function PaymentScreen() {
         amount,
         scheme_id: enrollment?.schemeId || enrollment?.id || "",
         tenure,
-        subscription_id: data?.razorpay_subscription_id || "",
         payment_id: data?.razorpay_payment_id || "",
       });
 
@@ -348,7 +332,6 @@ export default function PaymentScreen() {
         amount: enrollment?.amount || 0,
         scheme_id: enrollment?.schemeId || enrollment?.id || "",
         tenure: "9",
-        subscription_id: razorpayOptions?.subscription_id || "",
         failure_reason: err?.message || "Verification failed",
       });
       Alert.alert("Payment Error", err.message || "An error occurred during payment verification.");
@@ -385,7 +368,7 @@ export default function PaymentScreen() {
           <Text style={[SCHEME_UI.overline, styles.centerText]}>Monthly premium</Text>
           <Text style={styles.heroValue}>₹{formatINR(enrollment.amount)}</Text>
           <Text style={[SCHEME_UI.cardSub, styles.centerText]}>
-            Charged today through secure Razorpay auto-debit subscription.
+            You are paying the first month only.
           </Text>
         </View>
 
@@ -399,14 +382,14 @@ export default function PaymentScreen() {
           <View style={[SCHEME_UI.divider, styles.dividerGap]} />
           <View style={SCHEME_UI.row}>
             <Text style={SCHEME_UI.rowLabel}>Payment Cycle</Text>
-            <Text style={SCHEME_UI.rowValue}>Monthly Auto-renew</Text>
+            <Text style={SCHEME_UI.rowValue}>Monthly, paid by you</Text>
           </View>
         </View>
 
         <View style={SCHEME_UI.note}>
           <Ionicons name="information-circle-outline" size={16} color={CART_INK.secondary} style={{ marginTop: 1 }} />
           <Text style={SCHEME_UI.noteText}>
-            Your monthly scheme amount stays fixed for this subscription and will be charged automatically each month.
+            Your monthly amount stays the same for all 9 months. Nothing is deducted automatically: pay each month from My Schemes when it is due.
           </Text>
         </View>
 
@@ -457,7 +440,7 @@ export default function PaymentScreen() {
             <TouchableOpacity onPress={closeRazorpay} hitSlop={8} accessibilityLabel="Close payment">
               <Ionicons name="close" size={24} color={COLORS.checkoutTextDark} />
             </TouchableOpacity>
-            <Text style={styles.modalTitle}>Complete Subscription</Text>
+            <Text style={styles.modalTitle}>Complete Payment</Text>
           </View>
           {razorpayOptions && (
             <WebView

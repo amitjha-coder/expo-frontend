@@ -310,7 +310,7 @@ export default function ProfileMenuPage() {
 
   const QUICK_CARDS = [
     { id: "orders", name: "Orders", title: `Orders (${stats.orders})`, sub: "View your orders", icon: <Ionicons name="bag-handle-outline" size={20} color="#B45309" />, iconBg: "#FEF3E6", route: "/orders" },
-    { id: "schemes", name: "9+1 Scheme", title: "9+1 Scheme", sub: "Start saving for jewellery", icon: <Ionicons name="diamond-outline" size={20} color="#7C3AED" />, iconBg: "#F5F0FF", route: "/(tabs)/schemes" },
+    { id: "schemes", name: "9+1 Scheme", title: "9+1 Scheme", sub: "View and pay monthly", icon: <Ionicons name="diamond-outline" size={20} color="#7C3AED" />, iconBg: "#F5F0FF", route: "/my-scheme" },
     {
       id: "rewards",
       name: "Rewards",
