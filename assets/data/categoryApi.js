@@ -106,7 +106,7 @@ const categoryApi = {
             { title: "Men's", route: "/category/rings-for-men", image: "https://cdn.shopify.com/s/files/1/0739/8516/3482/files/Mens_Shop_by_Style_Engagement_Ring_F2.png?v=1777533091" },
             { title: "Vintage Rings", route: "/category/vintage-gold-rings", image: "https://cdn.shopify.com/s/files/1/0739/8516/3482/files/Vintage_ring_icon_4a07d180-91ae-4f45-99fb-96d5fa64b62a.png?v=1798448405" },
             { title: "Twisted Rings", route: "/category/twisted-rings", image: "https://cdn.shopify.com/s/files/1/0739/8516/3482/files/Twisted_ring_icon_034311e8-1e87-4ba4-97ea-551144b7c2a7.png?v=1798448404" },
-            { title: "Statement Ring", route: "/category/statement-gold-rings", image: "https://cdn.shopify.com/s/files/1/0739/8516/3482/files/Statement_ring_icon_8655bcab-599c-41f3-991f-15a37dcedb32.png?v=1798448405" },
+            { title: "Statement Ring", route: "/category/statement-gold-rings", image: "https://cdn.shopify.com/s/files/1/0739/8516/3482/files/Statement_ring_icon_705de858-c193-445d-bb59-9250224c1241.png?v=1798530721" },
           ],
         },
         {
