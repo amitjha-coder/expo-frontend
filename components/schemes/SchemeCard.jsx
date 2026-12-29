@@ -197,6 +197,7 @@ export default function SchemeCard({ scheme, user, token, onChange, refreshKey }
   if (next) {
     const graceEnd = next.day ? formatDay(addDays(next.day, SCHEME_GRACE_DAYS)) : "";
     if (late) note = `The ${SCHEME_GRACE_DAYS}-day grace period ended on ${graceEnd}.`;
+    else if (due && status?.autopay_active) note = "Autopay is on, so this will be collected automatically. Pay yourself only if you want to turn autopay off.";
     else if (due) note = `You can pay on any day until ${graceEnd}.`;
     else if (status?.autopay_active) note = "Autopay is on for this scheme.";
     else note = `You can pay on any day from ${payWindow(next.day)}.`;
