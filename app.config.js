@@ -126,9 +126,18 @@ module.exports = ({ config }) => {
       "./google-services.json",
   };
 
+  const ios = {
+    ...(base.ios || {}),
+    googleServicesFile:
+      process.env.GOOGLE_SERVICE_INFO_PLIST ||
+      base.ios?.googleServicesFile ||
+      "./GoogleService-Info.plist",
+  };
+
   return {
     ...base,
     android,
+    ios,
     plugins,
   };
 };
