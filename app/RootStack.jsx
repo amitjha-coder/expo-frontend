@@ -77,6 +77,8 @@ export default function RootStack() {
       <Stack.Screen name="scheme/enroll" />
       <Stack.Screen name="scheme/payment" />
       <Stack.Screen name="scheme/payment-success" />
+      <Stack.Screen name="dgrp/index" />
+      <Stack.Screen name="my-dgrp/index" />
 
       {/* ================= MODALS ================= */}
       {/* <Stack.Screen

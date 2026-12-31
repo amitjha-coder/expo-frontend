@@ -31,6 +31,7 @@ import * as Location from "expo-location";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSelector } from "react-redux";
 import { checkPincodeApi, fetchStoresApi } from "@/lib/api";
+import { trackContactUsClicked } from "@/lib/analytics";
 import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
 import {
   DRAWER_CONTAINER_STYLE,
@@ -756,6 +757,7 @@ export const DeliveryLocationSheet = forwardRef(({ onLocationSelect, initialPinc
                           style={styles.storeActionBtn}
                           onPress={(e) => {
                             e?.stopPropagation?.();
+                            trackContactUsClicked("Call");
                             Linking.openURL(store.callLink || `tel:${store.phone}`).catch(() => {});
                           }}
                           hitSlop={6}
@@ -780,7 +782,10 @@ export const DeliveryLocationSheet = forwardRef(({ onLocationSelect, initialPinc
 DeliveryLocationSheet.displayName = "DeliveryLocationSheet";
 
 const styles = StyleSheet.create({
-  sheetBackground: DRAWER_BACKGROUND_STYLE,
+  sheetBackground: {
+    ...DRAWER_BACKGROUND_STYLE,
+    backgroundColor: "#FAFAFA",
+  },
   sheetContainer: DRAWER_WRAPPER_STYLE,
   headerRow: {
     flexDirection: "row",
@@ -788,42 +793,43 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 16,
     paddingTop: 18,
-    paddingBottom: 16,
-    marginBottom: 10,
+    paddingBottom: 15,
+    backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#eaeaea",
+    borderBottomColor: "#EFEFEF",
   },
   headerTitle: {
     flex: 1,
     marginRight: 12,
     fontFamily: "Figtree",
-    fontSize: 19,
+    includeFontPadding: false,
+    fontSize: 18,
     lineHeight: 24,
     fontWeight: "600",
     color: INK,
     letterSpacing: -0.2,
   },
   closeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#F5F1EF",
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "#F4F2F0",
     alignItems: "center",
     justifyContent: "center",
   },
   scrollContent: {
-    paddingHorizontal: 18,
-    paddingTop: 4,
+    paddingHorizontal: 16,
+    paddingTop: 14,
     paddingBottom: 28,
+    backgroundColor: "#FAFAFA",
   },
 
   /* Use my current location */
   locationBtn: {
-    height: 48,
+    height: 50,
     borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#EAE2DC",
-    backgroundColor: "#FAF7F5",
+    borderWidth: 0,
+    backgroundColor: "#FFFFFF",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -831,6 +837,7 @@ const styles = StyleSheet.create({
   },
   locationBtnText: {
     fontFamily: "Figtree",
+    includeFontPadding: false,
     fontSize: 14,
     fontWeight: "600",
     color: INK,
@@ -888,23 +895,23 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   pincodeInputBox: {
-    height: 48,
+    height: 50,
     borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#EAE2DC",
+    borderWidth: 0,
     backgroundColor: "#FFFFFF",
     flexDirection: "row",
     alignItems: "center",
-    paddingLeft: 12,
-    paddingRight: 6,
+    paddingLeft: 14,
+    paddingRight: 8,
     overflow: "hidden",
   },
   pincodeInputBoxFocused: {
     borderColor: PRIMARY,
-    borderWidth: 1.5,
+    borderWidth: 1.4,
     backgroundColor: "#FFFFFF",
   },
   pincodeInputBoxError: {
+    borderWidth: 1.4,
     borderColor: "#F04438",
   },
   pincodeLeadingIcon: {
@@ -991,9 +998,8 @@ const styles = StyleSheet.create({
     height: 36,
     paddingHorizontal: 12,
     borderRadius: 18,
-    borderWidth: 1,
-    borderColor: "#EAE2DC",
-    backgroundColor: "#FAF7F5",
+    borderWidth: 0,
+    backgroundColor: "#FFFFFF",
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -1027,17 +1033,15 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#EAE2DC",
+    borderWidth: 0,
   },
   storeCardSelected: {
-    borderWidth: 1.5,
+    borderWidth: 1.4,
     borderColor: PRIMARY,
-    backgroundColor: "#FAF7F5",
+    backgroundColor: "#FFFFFF",
   },
   storeCardUnselected: {
-    borderWidth: 1,
-    borderColor: "#EAE2DC",
+    borderWidth: 0,
   },
   storeCardTop: {
     flexDirection: "row",
@@ -1139,17 +1143,17 @@ const styles = StyleSheet.create({
   storeActionBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    height: 28,
-    paddingHorizontal: 10,
-    borderRadius: 14,
-    backgroundColor: "#FAF7F5",
-    borderWidth: 1,
-    borderColor: "#EAE2DC",
+    gap: 5,
+    height: 30,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    backgroundColor: "#F5F3F1",
+    borderWidth: 0,
   },
   storeActionBtnText: {
     fontFamily: "Figtree",
-    fontSize: 11.5,
+    includeFontPadding: false,
+    fontSize: 12,
     fontWeight: "600",
     color: "#5A413F",
   },

@@ -14,7 +14,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { globalLoginSheetRef } from "@/utils/globalRefs";
 import Shimmer from "./Shimmer";
 import { productImageZoomStyle, PRODUCT_TILE_TONE } from "@/lib/productImageZoom";
-import { pushPromoClick, pushProductClick, pushAddToWishlist, getProductSku } from "@/lib/analytics";
+import { pushPromoClick, pushProductClick, pushAddToWishlist, getProductSku, trackQuickAddClicked, trackViewSimilarClicked, trackProductVideoViewed } from "@/lib/analytics";
 import { ViewSimilarIcon, PlayOutlineIcon, DiscountBadgeIcon, ShoppingBagIcon, PlusIcon } from "./HeaderIcons";
 import { usePathname } from "expo-router";
 
@@ -235,14 +235,15 @@ function ProductCard({
 
       if (added) {
         pushAddToWishlist({
-          item_id: String(productId || item.shopifyId || item.id || ""),
+          shopifyId: item.shopifyId,
+          item_id: String(item.shopifyId || productId || item.id || ""),
           sku: activeVariant?.sku || getProductSku(item),
           item_name: item.title || "",
           category: item.productType || item.type || "",
           productType: item.productType || item.type || "",
           price: currentPrice,
-          offer_price: currentComparePrice || currentPrice,
-          variantId: activeVariant?.id,
+          comparePrice: currentComparePrice || currentPrice,
+          variantId: activeVariant?.id || item.variantId || item.variants?.[0]?.id,
           handle: item.handle,
           image: item.image,
           source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
@@ -677,6 +678,7 @@ function ProductCard({
                 location_id: "plp",
                 source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
               });
+              trackViewSimilarClicked();
               onShowSimilar(item);
             }}
           >
@@ -695,6 +697,13 @@ function ProductCard({
                 promo_name: item.title || "",
                 location_id: "plp",
                 source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
+              });
+              trackProductVideoViewed({
+                sectionName: "Product Listing",
+                productName: item.title || "",
+                productId: String(item.shopifyId || item.id || item.handle || ""),
+                categoryName: item.productType || item.category || "",
+                categoryId: String(item.collectionId || item.categoryId || item.productType || ""),
               });
               handleVideoPress();
             }}
@@ -794,6 +803,14 @@ function ProductCard({
                     location_id: "plp",
                     source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
                   });
+                  trackQuickAddClicked({
+                    productName: item.title || "",
+                    productId: String(item.shopifyId || item.id || item.handle || ""),
+                    categoryName: item.productType || item.category || "",
+                    categoryId: String(item.collectionId || item.categoryId || item.productType || ""),
+                    price: currentPrice,
+                    comparePrice: currentComparePrice || currentPrice,
+                  });
                   onQuickAdd(item, activeVariant?.color || selectedColor);
                 } else {
                   handleCardPress();
@@ -824,6 +841,7 @@ function ProductCard({
                     location_id: "plp",
                     source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
                   });
+                  trackViewSimilarClicked();
                   onShowSimilar(item);
                 }}
               >

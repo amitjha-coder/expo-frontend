@@ -97,7 +97,7 @@ import { fetchCartApi, fetchWishlistApi, getCartSessionId } from "@/lib/api";
 import { setCartData } from "@/store/slices/cartSlice";
 import { setWishlistData } from "@/store/slices/wishlistSlice";
 import { useRootNavigationState, useRouter, useSegments, usePathname } from "expo-router";
-import { logScreenView, setCurrentRoute, webEngageScreenData } from "@/lib/analytics";
+import { logScreenView, setCurrentRoute, webEngageScreenData, webEngageScreenName } from "@/lib/analytics";
 import { initGlobalNavigationProtection, resetGlobalNavigationLock } from "@/lib/safeNavigation";
 
 // Initialize global debouncing for all router navigations
@@ -199,11 +199,12 @@ function AnalyticsRouteTracker() {
 
   useEffect(() => {
     if (pathname) {
-      logScreenView(pathname);
+      const screenName = webEngageScreenName(pathname);
+      logScreenView(screenName, pathname);
       setCurrentRoute(pathname);
       // WebEngage screen (RN docs): lets in-app / in-line content target screens.
       // Replaces the website-style pageView event, which the app no longer sends.
-      trackWebEngageScreen(pathname, webEngageScreenData(pathname));
+      trackWebEngageScreen(screenName, webEngageScreenData(pathname));
     }
   }, [pathname]);
 

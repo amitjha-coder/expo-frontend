@@ -9,7 +9,7 @@ import Toast from "react-native-toast-message";
 import { requestOtp } from "@/store/slices/authSlice";
 import { isValidMobile, getMobileError } from "@/utils/validation";
 import { sendOtpApi } from "@/lib/api";
-import { pushPageView, pushPromoClick } from "@/lib/analytics";
+import { pushPageView, pushPromoClick, trackOtpRequested } from "@/lib/analytics";
 import {
   AuthScreen,
   AuthPrimaryButton,
@@ -111,6 +111,7 @@ export default function LoginScreen() {
 
       if (res.type === "success") {
         syncAndroidSmsListenerMode(armedMode, res.smsMode);
+        trackOtpRequested({ mobile, method: "phone_otp", source: getAuthSource() });
         pushPromoClick({
           creative_name: "request otp button",
           promo_id: "login_request_otp",

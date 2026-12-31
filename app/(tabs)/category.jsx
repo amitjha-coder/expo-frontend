@@ -20,7 +20,7 @@ import { useFocusStatusBar } from "@/hooks/useFocusStatusBar";
 import { CART_TYPE, CART_INK } from "@/constants/cartType";
 import { SIZES } from "@/constants/colors";
 import { useAppMenu } from "@/hooks/useAppMenu";
-import { pushPageView, pushPromoClick } from "@/lib/analytics";
+import { pushPageView, pushPromoClick, trackCategoryViewed } from "@/lib/analytics";
 import Shimmer from "@/components/Shimmer";
 
 /*
@@ -174,11 +174,24 @@ export default function CategoryModal() {
     const id = category ? String(category.id) : FOR_YOU_ID;
     if (id === selectedId && categories.some((c) => String(c.id) === id)) return;
     if (category) {
+      const catMenu = menuData?.[category.id];
+      const subItems = Array.isArray(catMenu?.sections)
+        ? catMenu.sections.flatMap((s) => s.items || []).filter(Boolean)
+        : [];
+      const subcategories = subItems.map((it) => it.title).filter(Boolean);
       pushPromoClick({
         creative_name: "Categories Tab Card",
         promo_id: String(category.id || ""),
         promo_name: category.title || "Category",
         location_id: "categories_tab",
+        source: SOURCE,
+      });
+      trackCategoryViewed({
+        id: String(category.shopifyId || category.collectionId || category.id || ""),
+        title: formatCategoryTitle(category.title || ""),
+        productCount: subItems.length,
+        subCategoryId: "",
+        subcategories,
         source: SOURCE,
       });
     }

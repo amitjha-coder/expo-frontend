@@ -12,7 +12,7 @@ import { useRef } from "react";
 import * as Location from "expo-location";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE_URL } from "@/lib/api";
-import { pushPageView, pushPromoClick, trackStoreVisit } from "@/lib/analytics";
+import { pushPageView, pushPromoClick, trackStoreVisit, trackStoreDesignClicked, trackContactUsClicked } from "@/lib/analytics";
 import { fetchStorePages, withStorePage } from "@/lib/storePages";
 import Shimmer from "@/components/Shimmer";
 import { CART_TYPE, CART_INK } from "@/constants/cartType";
@@ -545,6 +545,7 @@ export default function StoreScreen() {
                               source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
                             });
                             trackStoreVisit({ store_name: store.name, action: "whatsapp" });
+                            trackContactUsClicked("WhatsApp");
                             handleLink(store.whatsappLink);
                           }}
                         >
@@ -563,6 +564,7 @@ export default function StoreScreen() {
                                 source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
                               });
                               trackStoreVisit({ store_name: store.name, action: "call" });
+                              trackContactUsClicked("Call");
                               handleLink(store.callLink);
                             }}
                           >
@@ -581,6 +583,7 @@ export default function StoreScreen() {
                               location_id: "store_locator",
                               source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
                             });
+                            trackStoreDesignClicked(store.name || "");
                             router.push(store.designLink);
                           }}
                         >

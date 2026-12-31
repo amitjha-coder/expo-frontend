@@ -23,7 +23,7 @@ import { performFullLogout } from "@/utils/logoutHelper";
 import { fetchNotificationsHistory, fetchCustomerDashboardStats, fetchCustomerOrders, fetchNectorPoints, deleteCustomerAccount } from "@/lib/api";
 import { fetchServerProgress } from "@/lib/rewardsApi";
 import { isProfileCompleteFromProgress, mergeProfileForms, normalizeProgress, readProfileCache } from "@/lib/profileCompletion";
-import { pushPageView, pushPromoClick, pushToDataLayer } from "@/lib/analytics";
+import { pushPageView, pushPromoClick, pushToDataLayer, trackContactUsClicked } from "@/lib/analytics";
 import { openWhatsApp } from "@/utils/whatsapp";
 import { CART_TYPE, CART_INK } from "@/constants/cartType";
 import { THEME, THEME_UI } from "@/constants/appTheme";
@@ -39,6 +39,7 @@ const MENU_ITEMS = [
   { id: "rewards", label: "Rewards", subtext: "Earn and manage Lucira coins", icon: "gift-outline", route: "/rewards", iconColor: "#B8821E", iconBg: "#FBF5E6" },
   { id: "wishlist", label: "Wishlist", subtext: "Your most loved jewellery", icon: "heart-outline", route: "/wishlist", iconColor: "#BE185D", iconBg: "#FDF0F6" },
   { id: "schemes", label: "My Schemes", subtext: "Manage your schemes", icon: "ticket-outline", route: "/my-scheme", iconColor: "#6D28D9", iconBg: "#F4F0FF" },
+  { id: "dgrp", label: "My DGRP Plans", subtext: "Track locked gold rate & installments", icon: "shield-checkmark-outline", route: "/my-dgrp", iconColor: "#8A6A3A", iconBg: "#FBF3EA" },
 ];
 
 export default function ProfileMenuPage() {
@@ -309,7 +310,7 @@ export default function ProfileMenuPage() {
 
   const QUICK_CARDS = [
     { id: "orders", name: "Orders", title: `Orders (${stats.orders})`, sub: "View your orders", icon: <Ionicons name="bag-handle-outline" size={20} color="#B45309" />, iconBg: "#FEF3E6", route: "/orders" },
-    { id: "schemes", name: "9+1 Scheme", title: "9+1 Scheme", sub: "Start saving for jewellery", icon: <Ionicons name="diamond-outline" size={20} color="#7C3AED" />, iconBg: "#F5F0FF", route: "/schemes" },
+    { id: "schemes", name: "9+1 Scheme", title: "9+1 Scheme", sub: "View and pay monthly", icon: <Ionicons name="diamond-outline" size={20} color="#7C3AED" />, iconBg: "#F5F0FF", route: "/my-scheme" },
     {
       id: "rewards",
       name: "Rewards",
@@ -479,7 +480,10 @@ export default function ProfileMenuPage() {
             <Text style={styles.supportTitle}>Need help?</Text>
             <View style={styles.supportRow}>
               <TouchableOpacity
-                onPress={() => openWhatsApp("Hi, I want to get more information about Lucira")}
+                onPress={() => {
+                  trackContactUsClicked("WhatsApp");
+                  openWhatsApp("Hi, I want to get more information about Lucira");
+                }}
                 style={[THEME_UI.outlineBtn, styles.supportBtn]}
                 activeOpacity={0.85}
               >
@@ -487,7 +491,10 @@ export default function ProfileMenuPage() {
                 <Text style={styles.supportBtnText}>Chat on WhatsApp</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={() => Linking.openURL('tel:+919004436052')}
+                onPress={() => {
+                  trackContactUsClicked("Call");
+                  Linking.openURL('tel:+919004436052');
+                }}
                 style={[THEME_UI.outlineBtn, styles.supportBtn]}
                 activeOpacity={0.85}
               >

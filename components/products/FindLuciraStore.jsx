@@ -13,7 +13,7 @@ import {
 import { Image } from 'expo-image';
 import { Ionicons, Feather } from '@expo/vector-icons';
 import { TYPOGRAPHY } from "@/constants/typography";
-import { pushPromoClick } from "@/lib/analytics";
+import { pushPromoClick, trackBookAppointmentClicked, trackContactUsClicked } from "@/lib/analytics";
 import { openWhatsApp } from "@/utils/whatsapp";
 import { createPdpStyleSheet, pdpIosValue } from "@/utils/pdpStyles";
 
@@ -69,6 +69,7 @@ const StoreCard = ({ store, product, activeVariant }) => {
       location_id: "pdp",
       source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
     });
+    trackContactUsClicked("Call");
     Linking.openURL(`tel:${store.phone || "+917304464910"}`);
   };
 
@@ -80,6 +81,8 @@ const StoreCard = ({ store, product, activeVariant }) => {
       location_id: "pdp",
       source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
     });
+    trackBookAppointmentClicked();
+    trackContactUsClicked("WhatsApp");
     openWhatsApp(`I'd like to book an appointment at ${storeName} for ${product?.title || "Lucira jewelry"}`);
   };
 

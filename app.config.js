@@ -118,8 +118,26 @@ module.exports = ({ config }) => {
     plugins.push("./plugins/withWebEngageAndroidExtras.js");
   }
 
+  const android = {
+    ...(base.android || {}),
+    googleServicesFile:
+      process.env.GOOGLE_SERVICES_JSON ||
+      base.android?.googleServicesFile ||
+      "./google-services.json",
+  };
+
+  const ios = {
+    ...(base.ios || {}),
+    googleServicesFile:
+      process.env.GOOGLE_SERVICE_INFO_PLIST ||
+      base.ios?.googleServicesFile ||
+      "./GoogleService-Info.plist",
+  };
+
   return {
     ...base,
+    android,
+    ios,
     plugins,
   };
 };

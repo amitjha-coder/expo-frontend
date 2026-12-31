@@ -32,7 +32,7 @@ export default function Enroll() {
   const insets = useSafeAreaInsets();
   const { amount: queryAmount, relation, name, age } = useLocalSearchParams();
   const user = useSelector((s) => s.auth?.user);
-  const token = useSelector((s) => s.auth?.token);
+  const token = useSelector((s) => s.auth?.accessToken || s.auth?.token);
 
   const [loading, setLoading] = useState(false);
   const [profile, setProfile] = useState({});
@@ -165,10 +165,12 @@ export default function Enroll() {
       let mobile10 = mobile.replace(/\D/g, "");
       if (mobile10.length > 10) mobile10 = mobile10.slice(-10);
 
-      // Update or Create
-      if (profile.party_id) {
-        await updateOrnaverseCustomer({
-          party_id: profile.party_id,
+      // Update or Create Ornaverse customer and capture returned party_id
+      let currentPartyId = profile.party_id || profile.Id || null;
+      if (currentPartyId) {
+        const updateRes = await updateOrnaverseCustomer({
+          id: currentPartyId,
+          party_id: currentPartyId,
           first_name: first_name,
           last_name: last_name,
           email: profile.email || user?.email || "",
@@ -180,10 +182,13 @@ export default function Enroll() {
           country: "India",
           zip: form.pincode,
         }, token);
+        if (updateRes?.party_id || updateRes?.EntityId) {
+          currentPartyId = updateRes.party_id || updateRes.EntityId;
+        }
       } else {
-        await createOrnaverseCustomer({
-          first_name: first_name || "User",
-          last_name: last_name || "Customer",
+        const createRes = await createOrnaverseCustomer({
+          first_name: first_name || mobile10 || "User",
+          last_name: last_name || "",
           email: user?.email || `${mobile10}@lucira.internal`,
           phone: mobile10,
           address: form.address,
@@ -191,6 +196,26 @@ export default function Enroll() {
           state: form.state,
           zip: form.pincode,
         }, token);
+        if (createRes?.party_id || createRes?.EntityId) {
+          currentPartyId = createRes.party_id || createRes.EntityId;
+          setProfile((prev) => ({ ...prev, party_id: currentPartyId }));
+        }
+      }
+
+      // Final safety check: re-fetch from Ornaverse if party_id is still missing
+      if (!currentPartyId && mobile10) {
+        try {
+          const refetched = await fetchOrnaverseCustomer(mobile10, token);
+          const found = refetched?.Entity || refetched?.Entities?.[0];
+          if (found?.party_id || found?.Id) {
+            currentPartyId = found.party_id || found.Id;
+            setProfile(found);
+          }
+        } catch (_e) {}
+      }
+
+      if (!currentPartyId) {
+        throw new Error("Could not register your customer profile for scheme enrollment. Please try again.");
       }
 
       // Save to AsyncStorage
@@ -204,8 +229,12 @@ export default function Enroll() {
         pincode: form.pincode,
         city: form.city,
         state: form.state,
-        party_id: profile.party_id,
-        party_name: party_name
+        party_id: currentPartyId,
+        party_name: party_name || `${first_name} ${last_name}`.trim() || mobile10,
+        email: profile.email || user?.email || "",
+        firstName: first_name || user?.firstName || "",
+        phone: mobile10,
+        mobile: mobile10,
       }));
 
       // Changed route to root scheme

@@ -237,17 +237,18 @@ const WishlistPage = () => {
       dispatch(setCartData(cart));
 
       logAddToCart({
-        id: item.productId || product?.shopifyId || product?.id,
+        shopifyId: product?.shopifyId,
+        id: product?.shopifyId || item.productId || product?.id,
         variantId,
         sku: selectedVariant?.sku || metadata.sku || "",
         title: product?.title || metadata.title || "",
         price: Number(price),
         quantity: 1,
-        category: product?.category || product?.productType || "Jewelry",
+        category: product?.category || product?.productType || product?.type || "Jewelry",
         productType: product?.productType || product?.type || "",
         handle: product?.handle || metadata.handle || "",
         image: metadata.image || product?.featuredImage || "",
-        comparePrice: Number(metadata.compareAtPrice || 0),
+        comparePrice: Number(metadata.compareAtPrice || selectedVariant?.compare_price || selectedVariant?.compareAtPrice || 0),
         source: Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "Web",
       });
 

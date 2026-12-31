@@ -7,7 +7,7 @@ import Toast from "react-native-toast-message";
 
 import { loginSuccess, requestOtp } from "@/store/slices/authSlice";
 import { verifyOtpApi, sendOtpApi, attachCartApi, getCartSessionId } from "@/lib/api";
-import { pushPageView, logLogin, setAnalyticsUserId } from "@/lib/analytics";
+import { pushPageView, logLogin, setAnalyticsUserId, trackOtpRequested, trackOtpEntered } from "@/lib/analytics";
 import {
   AuthScreen,
   AuthPrimaryButton,
@@ -127,6 +127,7 @@ export default function OtpScreen() {
       const res = await sendOtpApi(mobile, hash);
       if (res.type === "success") {
         syncAndroidSmsListenerMode(armedMode, res.smsMode);
+        trackOtpRequested({ mobile, method: "phone_otp", source: getAuthSource() });
         Toast.show({
           type: "success",
           text1: "OTP Resent",
@@ -170,6 +171,7 @@ export default function OtpScreen() {
       const res = await verifyOtpApi(mobile, otpString);
 
       if (res.status === "LOGIN") {
+        trackOtpEntered({ mobile, method: "phone_otp", source: getAuthSource() });
         const authToken = res.accessToken || res.token;
 
         if (res.user?.id) {
@@ -210,6 +212,7 @@ export default function OtpScreen() {
           router.replace("/(tabs)");
         }
       } else if (res.status === "REGISTER_REQUIRED") {
+        trackOtpEntered({ mobile, method: "phone_otp", source: getAuthSource() });
         dispatch(requestOtp(mobile));
         Toast.show({
           type: "info",

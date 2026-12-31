@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet, Pressable, Linking } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { trackContactUsClicked } from "@/lib/analytics";
 
 const STORES = [
   {
@@ -76,6 +77,8 @@ const SEO_CONTENT = [
 export default function HomeFooterInfo() {
   const handlePress = async (url) => {
     if (url) {
+      if (String(url).startsWith("tel:")) trackContactUsClicked("Call");
+      else if (String(url).startsWith("mailto:")) trackContactUsClicked("Email");
       const supported = await Linking.canOpenURL(url);
       if (supported) {
         await Linking.openURL(url);

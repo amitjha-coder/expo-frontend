@@ -4,6 +4,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { openWhatsApp } from "@/utils/whatsapp";
+import { trackContactUsClicked } from "@/lib/analytics";
 import { createPdpStyleSheet } from "@/utils/pdpStyles";
 
 const ringSizeChart = [
@@ -52,6 +53,7 @@ export default function SizeGuideContent() {
   const mmToInch = (mm) => (parseFloat(mm) / 25.4).toFixed(2);
 
   const handleBookAppointment = async () => {
+    trackContactUsClicked("WhatsApp");
     await openWhatsApp("Hi, I want to book an appointment");
   };
 
